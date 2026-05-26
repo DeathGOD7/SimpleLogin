@@ -2,7 +2,9 @@ name: SimpleLogin
 version: '${project.version}'
 main: com.premiumauth.simplelogin.SimpleLoginPlugin
 api-version: '1.20'
-author: ripale, DeathGOD7
+authors:
+  - ripale
+  - DeathGOD7
 description: "Hybrid Premium/Cracked authentication system for Paper/Velocity."
 commands:
   premium:
