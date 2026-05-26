@@ -38,16 +38,16 @@ public class AdminPluginMessageListener {
             boolean mainSet = input.readBoolean();
             boolean authSet = input.readBoolean();
             plugin.getProxy().getPlayer(requester).ifPresent(player -> {
-                player.sendMessage(Component.text("Spawn main seteado en Paper: " + yesNo(mainSet), NamedTextColor.YELLOW));
-                player.sendMessage(Component.text("Spawn auth seteado en Paper: " + yesNo(authSet), NamedTextColor.YELLOW));
+                player.sendMessage(Component.text("Main spawn set in Paper: " + yesNo(mainSet), NamedTextColor.YELLOW));
+                player.sendMessage(Component.text("Auth spawn set in Paper: " + yesNo(authSet), NamedTextColor.YELLOW));
             });
             event.setResult(PluginMessageEvent.ForwardResult.handled());
         } catch (IOException e) {
-            plugin.getLogger().warn("No se pudo leer respuesta de diagnóstico desde Paper", e);
+            plugin.getLogger().warn("Could not read diagnostic response from Paper", e);
         }
     }
 
     private String yesNo(boolean value) {
-        return value ? "SI" : "NO";
+        return value ? "YES" : "NO";
     }
 }

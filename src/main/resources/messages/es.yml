@@ -1,6 +1,9 @@
 prefix: "<gradient:#00b4d8:#48cae4>SimpleLogin</gradient>"
 
-errors:
+general:
+  error: "<red><bold>✘</bold></red> <gray>Ha ocurrido un error. Contacta a la administración.</gray>"
+
+command:
   no_permission: "<red><bold>✘</bold></red> <gray>No tienes permiso para ejecutar este comando.</gray>"
   only_players: "<red><bold>✘</bold></red> <gray>Este comando solo puede ser usado por jugadores.</gray>"
 
@@ -45,7 +48,7 @@ velocity:
 
 limbo:
   login_prompt: "<gray>Usa <white><bold>/login <password></bold></white> para ingresar.</gray>"
-  register_prompt: "<gray>Usa <white><bold>/register <password> <password></bold></white> para crear tu cuenta.</gray>"
+  register_prompt: "<gray>Usa <white><bold>/register <password> <confirmar></bold></white> para crear tu cuenta.</gray>"
   subtitle_prompt: "<gradient:#ffd166:#ef476f>Autenticación Requerida</gradient>"
   login_usage: "<red><bold>✘</bold></red> <gray>Uso: <white>/login <password></white></gray>"
   register_usage: "<red><bold>✘</bold></red> <gray>Uso: <white>/register <password> <confirmar></white></gray>"
@@ -62,9 +65,6 @@ limbo:
   session_restored: "<green><bold>✔</bold></green> <gray>Sesión activa restaurada. Redirigiendo...</gray>"
   error: "<red><bold>✘</bold></red> <gray>Ocurrió un error inesperado. Contacta a un administrador.</gray>"
   ip_mismatch: "<red><bold>⚠</bold></red> <gray>IP no reconocida. Si esto es un error, contacta a un administrador.</gray>"
-
-general:
-  error: "<red><bold>✘</bold></red> <gray>Ha ocurrido un error. Contacta a la administración.</gray>"
 
 admin:
   reload_success: "<green><bold>✔</bold></green> <gray>Configuraciones y mensajes recargados.</gray>"

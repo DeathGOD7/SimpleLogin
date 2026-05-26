@@ -10,11 +10,23 @@ import com.velocitypowered.api.event.connection.PreLoginEvent;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Listener de Velocity que decide AUTOMATICAMENTE si una conexion es online o offline.
+ * Velocity listener that AUTOMATICALLY decides whether a connection is online or offline.
+ *
+ * Logic:
+ * 1. If the player ALREADY exists in the database with a defined state -> respect that state (consistent UUID).
+ * 2. If it is NEW -> automatically consult the Mojang API.
+ *    - If Mojang responds with a profile -> it is PREMIUM -> forceOnlineMode.
+ *    - If Mojang does not respond -> it is CRACKED -> forceOfflineMode.
+ * 3. Save the result to the database for future connections.
+ *
+ * This logic guarantees:
+ * - Stable UUIDs (never change after initial detection).
+ * - Automatic detection without manual /premium command.
+ * - Compatibility with LuckPerms (consistent UUID).
  *
  * Lógica:
  * 1. Si el jugador YA existe en la BD con estado definido -> respetar ese estado (UUID consistente).
- * 2. Si es NUEVO -> consultar Mojang API automaticamente.
+ * 2. Si es NUEVO -> consultar Mojang API automáticamente.
  *    - Si Mojang responde con perfil -> es PREMIUM -> forceOnlineMode.
  *    - Si Mojang no responde -> es CRACKED -> forceOfflineMode.
  * 3. Guardar el resultado en BD para futuras conexiones.
@@ -34,12 +46,12 @@ public class PreLoginListener {
         this.mojangService = mojangService;
     }
 
-    @Subscribe(order = PostOrder.FIRST)
+    @Subscribe(priority = Short.MAX_VALUE)
     public EventTask onPreLogin(PreLoginEvent event) {
         return EventTask.async(() -> {
             String username = event.getUsername();
             String currentIp = event.getConnection().getRemoteAddress().getAddress().getHostAddress();
-            plugin.getLogger().debug("[simplelogin] PreLogin: validando identidad de '{}' desde IP '{}'...", username, currentIp);
+             plugin.getLogger().debug("[simplelogin] PreLogin: validating identity of '{}' from IP '{}'...", username, currentIp);
 
             if (plugin.getConnectionRateLimiter().recordAndIsBlocked(
                     currentIp,
@@ -48,30 +60,30 @@ public class PreLoginListener {
                     plugin.getConfigManager().getConnectionWindowSeconds(),
                     plugin.getConfigManager().getConnectionCooldownSeconds(),
                     plugin.getConfigManager().getMaxNameAttempts())) {
-                event.setResult(PreLoginEvent.PreLoginComponentResult.denied(
-                        net.kyori.adventure.text.Component.text("Demasiadas conexiones. Espera e inténtalo de nuevo.")
+                 event.setResult(PreLoginEvent.PreLoginComponentResult.denied(
+                        net.kyori.adventure.text.Component.text("Too many connections. Wait and try again.")
                                 .color(net.kyori.adventure.text.format.NamedTextColor.RED)
                 ));
-                return;
-            }
+                 return;
+             }
 
             try {
-                // Paso 1: Consultar BD para ver si ya tiene estado definido
-                var accountOpt = plugin.getDatabaseManager().getAccountData(username)
+                 // Step 1: Query database to see if it already has a defined state
+                 var accountOpt = plugin.getDatabaseManager().getAccountData(username)
                         .orTimeout(5, TimeUnit.SECONDS).join();
 
                 if (accountOpt.isPresent()) {
                     var account = accountOpt.get();
                     boolean isPremium = account.isPremium();
 
-                    plugin.getLogger().debug("[simplelogin] '{}' ya existe en BD. Estado: {}",
+                     plugin.getLogger().debug("[simplelogin] '{}' already exists in database. State: {}",
                             username, isPremium ? "PREMIUM" : "CRACKED");
 
-                    // IP-Binding: si la cuenta no tiene IP registrada, actualizar ahora
-                    if (!account.hasRegisteredIp()) {
+                     // IP-Binding: if the account does not have a registered IP, update now
+                     if (!account.hasRegisteredIp()) {
                         plugin.getDatabaseManager().updateRegisteredIp(username, currentIp)
                                 .orTimeout(5, TimeUnit.SECONDS).join();
-                        plugin.getLogger().debug("[IP-Binding] Cuenta '{}' sin IP previa. IP registrada: {}", username, currentIp);
+                        plugin.getLogger().debug("[IP-Binding] Account '{}' has no previous IP. IP registered: {}", username, currentIp);
                     }
 
                     plugin.setPremiumStatus(username, isPremium);
@@ -84,51 +96,51 @@ public class PreLoginListener {
                     return;
                 }
 
-                // Paso 2: Jugador NUEVO -> consultar Mojang API automaticamente
-                plugin.getLogger().debug("[simplelogin] '{}' es nuevo. Consultando Mojang API...", username);
+                 // Step 2: NEW player -> automatically consult Mojang API
+                 plugin.getLogger().debug("[simplelogin] '{}' is new. Querying Mojang API...", username);
 
                 boolean isPremium = mojangService.isPremium(username)
                         .orTimeout(8, TimeUnit.SECONDS).join();
 
-                if (isPremium) {
-                    plugin.getLogger().debug("[simplelogin] '{}' detectado como PREMIUM por Mojang API.", username);
+                 if (isPremium) {
+                    plugin.getLogger().debug("[simplelogin] '{}' detected as PREMIUM by Mojang API.", username);
 
-                    // Primero INSERTAR la fila en BD (sin password, ya que es premium)
+                    // First INSERT the row in database (without password, since it is premium)
                     plugin.getDatabaseManager().registerAccount(username, null, "")
                             .orTimeout(5, TimeUnit.SECONDS).join();
 
-                    // Luego marcar como premium
+                    // Then mark as premium
                     plugin.getDatabaseManager().setPremiumEnabled(username, true)
                             .orTimeout(5, TimeUnit.SECONDS).join();
 
-                    // IP-Binding: registrar IP del primer ingreso
+                    // IP-Binding: register IP of first login
                     plugin.getDatabaseManager().updateRegisteredIp(username, currentIp)
                             .orTimeout(5, TimeUnit.SECONDS).join();
-                    plugin.getLogger().debug("[IP-Binding] Nuevo jugador premium '{}'. IP registrada: {}", username, currentIp);
+                    plugin.getLogger().debug("[IP-Binding] New premium player '{}'. IP registered: {}", username, currentIp);
 
                     plugin.setPremiumStatus(username, true);
                     event.setResult(PreLoginEvent.PreLoginComponentResult.forceOnlineMode());
                 } else {
-                    plugin.getLogger().debug("[simplelogin] '{}' detectado como CRACKED por Mojang API.", username);
+                    plugin.getLogger().debug("[simplelogin] '{}' detected as CRACKED by Mojang API.", username);
 
-                    // Guardar en BD como no-premium (con password vacio hasta que se registre)
+                    // Save in database as non-premium (with empty password until registration)
                     plugin.getDatabaseManager().registerAccount(
                                     username, null, ""
                             ).orTimeout(5, TimeUnit.SECONDS).join();
 
-                    // IP-Binding: registrar IP del primer ingreso
+                    // IP-Binding: register IP of first login
                     plugin.getDatabaseManager().updateRegisteredIp(username, currentIp)
                             .orTimeout(5, TimeUnit.SECONDS).join();
-                    plugin.getLogger().debug("[IP-Binding] Nuevo jugador cracked '{}'. IP registrada: {}", username, currentIp);
+                    plugin.getLogger().debug("[IP-Binding] New cracked player '{}'. IP registered: {}", username, currentIp);
 
                     plugin.setPremiumStatus(username, false);
                     event.setResult(PreLoginEvent.PreLoginComponentResult.forceOfflineMode());
                 }
 
-            } catch (Exception e) {
-                plugin.getLogger().error("[simplelogin] Error detectando estado de '{}'. Conexión rechazada por seguridad.", username, e);
+             } catch (Exception e) {
+                plugin.getLogger().error("[simplelogin] Error detecting state of '{}'. Connection denied for security.", username, e);
                 event.setResult(PreLoginEvent.PreLoginComponentResult.denied(
-                        net.kyori.adventure.text.Component.text("Error de autenticación. Inténtalo de nuevo más tarde.")
+                        net.kyori.adventure.text.Component.text("Authentication error. Try again later.")
                                 .color(net.kyori.adventure.text.format.NamedTextColor.RED)
                 ));
             }

@@ -17,6 +17,8 @@ import com.premiumauth.simplelogin.velocity.listener.PreLoginListener;
 import com.premiumauth.simplelogin.velocity.security.ConnectionRateLimiter;
 import com.premiumauth.simplelogin.velocity.security.VelocityLoginRateLimiter;
 import com.premiumauth.simplelogin.velocity.services.VelocityMojangService;
+import com.velocitypowered.api.command.CommandManager;
+import com.velocitypowered.api.command.CommandMeta;
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.proxy.Player;
@@ -27,6 +29,7 @@ import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
+import org.bukkit.command.Command;
 import org.slf4j.Logger;
 
 import java.nio.file.Path;
@@ -99,47 +102,69 @@ public class SimpleLoginVelocity {
                 if (limboApiPresent) {
                     this.authLimboManager = new AuthLimboManager(this, authManager);
                     proxy.getEventManager().register(this, this.authLimboManager);
-                    logger.info("LimboAPI habilitado.");
+                    logger.info("LimboAPI enabled.");
                 } else {
-                    logger.error("LimboAPI no está instalado en Velocity. El modo limbo nativo no puede activarse.");
-                    logger.error("Descarga LimboAPI desde: https://github.com/Elytrium/LimboAPI/releases");
+                    logger.error("LimboAPI is not installed in Velocity. Native limbo mode cannot be activated.");
+                    logger.error("Download LimboAPI from: https://github.com/Elytrium/LimboAPI/releases");
                 }
 
                 proxy.getEventManager().register(this, new LimboListener(this, authManager));
-                // /login y /register se registran como Brigadier commands en AuthLimboManager (con tab completion)
+                // /login and /register are registered as Brigadier commands in AuthLimboManager (with tab completion)
             } else {
-                logger.info("Modo limbo de autenticación deshabilitado.");
+                logger.info("Limbo authentication mode disabled.");
             }
 
             // Registrar comandos globales del proxy independientemente del Limbo
-            proxy.getCommandManager().register("premium", new PremiumCommand(this));
-            logger.debug("[Command] Registrado: /premium");
-            proxy.getCommandManager().register("changepassword", new ChangePasswordCommand(this), "changepass", "cp");
-            proxy.getCommandManager().register("logout", new LogoutCommand(this));
 
-            proxy.getCommandManager().register("simplelogin", new AdminCommand(this), "sl");
+            CommandManager cm = proxy.getCommandManager();
+
+            cm.register(cm.metaBuilder("premium")
+                            .plugin(this)
+                            .build()
+                    , new PremiumCommand(this));
+            logger.debug("[Command] Registrado: /premium");
+
+            cm.register(cm.metaBuilder("changepassword")
+                            .aliases("changepass", "cp")
+                            .plugin(this)
+                            .build()
+                    , new ChangePasswordCommand(this));
+            logger.debug("[Command] Registrado: /changepassword");
+
+            cm.register(cm.metaBuilder("logout")
+                            .plugin(this)
+                            .build()
+                    , new LogoutCommand(this));
+            logger.debug("[Command] Registrado: /logout");
+
+            cm.register(cm.metaBuilder("simplelogin")
+                            .aliases("sl")
+                            .plugin(this)
+                            .build()
+                    , new AdminCommand(this));
             logger.debug("[Command] Registrado: /simplelogin (alias: /sl)");
+
             proxy.getScheduler().buildTask(this, () -> {
                 loginRateLimiter.cleanup(configManager.getLoginCooldownSeconds());
                 connectionRateLimiter.cleanup(configManager.getConnectionWindowSeconds());
             }).repeat(5, java.util.concurrent.TimeUnit.MINUTES).schedule();
 
-            logger.info("SimpleLogin-Velocity habilitado correctamente.");
+            logger.info("SimpleLogin-Velocity enabled successfully.");
         } catch (Exception e) {
-            logger.error("Error critico al habilitar SimpleLogin-Velocity", e);
+            logger.error("Critical error when enabling SimpleLogin-Velocity", e);
         }
     }
 
     @Subscribe
     public void onProxyShutdown(ProxyShutdownEvent event) {
-        logger.info("Cerrando recursos de SimpleLogin-Velocity...");
+        logger.info("Closing SimpleLogin-Velocity resources...");
         if (this.databaseManager != null) {
             this.databaseManager.shutdown();
         }
         if (this.dbExecutor != null && !this.dbExecutor.isShutdown()) {
             this.dbExecutor.shutdown();
         }
-        logger.info("SimpleLogin-Velocity deshabilitado correctamente.");
+        logger.info("SimpleLogin-Velocity disabled successfully.");
     }
 
     public void setPremiumStatus(String username, boolean premium) {
@@ -157,18 +182,22 @@ public class SimpleLoginVelocity {
     private void validateConfiguredServers() {
         String mainServer = configManager.getMainSpawnServer();
         if (proxy.getServer(mainServer).isEmpty()) {
-            logger.error("Servidor main '{}' no existe en velocity.toml. Configura servers.main o spawn.main_server correctamente.", mainServer);
+            logger.error("Main server '{}' does not exist in velocity.toml. Configure servers.main or spawn.main_server correctly.", mainServer);
         }
 
         String authServer = configManager.getAuthSpawnServer();
         if (proxy.getServer(authServer).isEmpty()) {
-            logger.warn("Servidor auth '{}' no existe en velocity.toml. Solo es necesario si desactivas LimboAPI.", authServer);
+            logger.warn("Auth server '{}' does not exist in velocity.toml. It is only necessary if you disable LimboAPI.", authServer);
         }
     }
 
     /**
+     * Verifies whether a CommandSource has administrator privileges.
+     * It is based ONLY on the 'simplelogin.admin' permission.
+     * Console and users with OP/permission can use admin commands.
+     *
      * Verifica si un CommandSource tiene privilegios de administrador.
-     * Se basa UNICAMENTE en el permiso 'simplelogin.admin'.
+     * Se basa ÚNICAMENTE en el permiso 'simplelogin.admin'.
      * Consola y usuarios con OP/permiso pueden usar los comandos admin.
      */
     public boolean isAdmin(CommandSource source) {

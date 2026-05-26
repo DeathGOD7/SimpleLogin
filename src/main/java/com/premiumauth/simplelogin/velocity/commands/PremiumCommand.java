@@ -26,7 +26,7 @@ public class PremiumCommand implements RawCommand {
         }
 
         if (!player.hasPermission("simplelogin.premium")) {
-            player.sendMessage(plugin.getMessageManager().getMessage("errors.no_permission"));
+            player.sendMessage(plugin.getMessageManager().getMessage("command.no_permission"));
             return;
         }
 

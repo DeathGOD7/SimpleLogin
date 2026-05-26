@@ -27,17 +27,17 @@ public class RegisterCommand implements CommandExecutor, TabCompleter {
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(plugin.getMessageManager().getMessage("errors.only_players"));
+            sender.sendMessage(plugin.getMessageManager().getMessage("command.only_players"));
             return true;
         }
 
         if (!player.hasPermission("simplelogin.register")) {
-            player.sendMessage(plugin.getMessageManager().getMessage("errors.no_permission"));
+            player.sendMessage(plugin.getMessageManager().getMessage("command.no_permission"));
             return true;
         }
 
         if (args.length != 2) {
-            player.sendMessage(Component.text("Uso: /register <contraseña> <confirmarContraseña>").color(NamedTextColor.RED));
+            player.sendMessage(Component.text("Usage: /register <password> <confirm>").color(NamedTextColor.RED));
             return true;
         }
 
@@ -50,7 +50,7 @@ public class RegisterCommand implements CommandExecutor, TabCompleter {
         }
 
         if (password.length() < plugin.getConfigManager().getMinPasswordLength()) {
-            player.sendMessage(Component.text("La contraseña debe tener al menos 8 caracteres.").color(NamedTextColor.RED));
+            player.sendMessage(Component.text("Password must be at least 8 characters.").color(NamedTextColor.RED));
             return true;
         }
 
@@ -60,14 +60,14 @@ public class RegisterCommand implements CommandExecutor, TabCompleter {
 
         if (rateLimiter.isBlocked(currentIp)) {
             long remaining = rateLimiter.getRemainingCooldown(currentIp) / 1000;
-            player.sendMessage(Component.text("Demasiados intentos. Espera " + remaining + " segundos.").color(NamedTextColor.RED));
+            player.sendMessage(Component.text("Too many attempts. Wait " + remaining + " seconds.").color(NamedTextColor.RED));
             return true;
         }
 
         plugin.getDatabaseManager().getAccountsCountByIp(currentIp).thenAccept(count -> {
             if (count >= maxAccounts) {
                 plugin.getServer().getScheduler().runTask(plugin, () -> {
-                    player.sendMessage(Component.text("Haz alcanzado el limite maximo de cuentas por IP (" + maxAccounts + ").").color(NamedTextColor.RED));
+                    player.sendMessage(Component.text("You have reached the maximum account limit per IP (" + maxAccounts + ").").color(NamedTextColor.RED));
                 });
                 return;
             }

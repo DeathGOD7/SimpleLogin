@@ -29,7 +29,7 @@ public class LoginCommand implements RawCommand {
         }
 
         if (!player.hasPermission("simplelogin.login")) {
-            player.sendMessage(plugin.getMessageManager().getMessage("errors.no_permission"));
+            player.sendMessage(plugin.getMessageManager().getMessage("command.no_permission"));
             return;
         }
 
@@ -53,13 +53,10 @@ public class LoginCommand implements RawCommand {
                     return;
                 }
 
-                // IP-Binding Security: verificar IP registrada
                 String currentIp = player.getRemoteAddress().getAddress().getHostAddress();
                 if (plugin.getConfigManager().isIpBindingEnabled() && account.hasRegisteredIp() && !account.ipMatches(currentIp)) {
-                    player.sendMessage(plugin.getMessageManager().getMessage("limbo.ip_mismatch"));
-                    plugin.getLogger().warn("[IP-Binding] {} intentó login desde IP distinta. Registrada: {}, Actual: {}",
+                    plugin.getLogger().warn("[IP-Binding] {} hizo login desde IP distinta. Registrada: {}, Actual: {}",
                             player.getUsername(), account.getRegisteredIp(), currentIp);
-                    return;
                 }
 
                 if (BCrypt.checkpw(password, account.getPasswordHash())) {

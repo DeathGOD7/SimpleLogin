@@ -18,7 +18,7 @@ public class LogoutCommand implements RawCommand {
     @Override
     public void execute(Invocation invocation) {
         if (!(invocation.source() instanceof Player player)) {
-            invocation.source().sendMessage(plugin.getMessageManager().getMessage("errors.only_players"));
+            invocation.source().sendMessage(plugin.getMessageManager().getMessage("command.only_players"));
             return;
         }
 

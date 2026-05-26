@@ -1,9 +1,9 @@
 {
   "id": "simplelogin",
   "name": "SimpleLogin-Velocity",
-  "version": "1.0.0-SNAPSHOT",
-  "description": "Sistema de autenticación hibrido Premium/Cracked para Velocity con limbo integrado",
-  "authors": ["ripale"],
+  "version": "1.1.0-SNAPSHOT",
+  "description": "Hybrid Premium/Cracked authentication system for Velocity with built-in limbo. / Sistema de autenticación híbrido Premium/Cracked para Velocity con limbo integrado",
+  "authors": ["ripale" , "DeathGOD7"],
   "dependencies": [
     {
       "id": "limboapi",

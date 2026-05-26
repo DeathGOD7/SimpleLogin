@@ -3,6 +3,8 @@ package com.premiumauth.simplelogin.velocity.database;
 import java.util.UUID;
 
 /**
+ * Minimal account data for use in the proxy (Velocity).
+ *
  * Datos mínimos de cuenta para uso en el proxy (Velocity).
  */
 public class AccountData {
@@ -47,14 +49,34 @@ public class AccountData {
     public String getRegisteredIp() { return registeredIp; }
     public long getSessionExpiresAt() { return sessionExpiresAt; }
 
+    public boolean hasValidPremiumSession(UUID playerUuid) {
+        return premiumEnabled
+                && premiumUuid != null
+                && premiumUuid.equals(playerUuid)
+                && isSessionActive();
+    }
+
+    public boolean hasValidCrackedSession(UUID playerUuid, String currentIp) {
+        return !premiumEnabled
+                && offlineUuid != null
+                && offlineUuid.equals(playerUuid)
+                && lastIp != null
+                && lastIp.equals(currentIp)
+                && isSessionActive();
+    }
+
+    public boolean hasValidSession(UUID playerUuid, String currentIp) {
+        return hasValidPremiumSession(playerUuid) || hasValidCrackedSession(playerUuid, currentIp);
+    }
+
+    private boolean isSessionActive() {
+        return sessionExpiresAt > 0 && System.currentTimeMillis() < sessionExpiresAt;
+    }
+
     public boolean isRegistered() {
         return passwordHash != null && !passwordHash.isEmpty();
     }
 
-    public boolean hasValidSession(String currentIp) {
-        if (lastIp == null || sessionExpiresAt <= 0) return false;
-        return lastIp.equals(currentIp) && System.currentTimeMillis() < sessionExpiresAt;
-    }
 
     public boolean hasRegisteredIp() {
         return registeredIp != null && !registeredIp.isEmpty();

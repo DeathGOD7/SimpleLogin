@@ -1,4 +1,5 @@
 database:
+  # Options: sqlite, mysql, mariadb.
   # Opciones: sqlite, mysql, mariadb.
   type: "sqlite"
 
@@ -15,16 +16,20 @@ database:
     requireSSL: false
 
   pool:
+    # SQLite uses a maximum of 5 connections due to write limitations.
     # SQLite usa máximo 5 conexiones por limitaciones de escritura.
     max-size: 10
 
 servers:
+  # Backend where premium players, restored sessions and successful logins arrive.
   # Backend al que llegan jugadores premium, sesiones restauradas y logins correctos.
   main: "lobby"
+  # Backend used as fallback if no native limbo is available.
   # Backend usado como fallback si no hay limbo nativo.
   auth: "lobby"
 
 spawns:
+  # Coordinates are saved from Paper with /sl setspawn <main|auth>.
   # Las coordenadas se guardan desde Paper con /sl setspawn <main|auth>.
   main: {}
   auth: {}
@@ -38,6 +43,7 @@ auth:
   login-cooldown-seconds: 60
 
 security:
+  # Binds accounts to the IP of the first registration.
   # Vincula cuentas a la IP del primer registro.
   ip_binding: true
   anti-bot:
@@ -52,5 +58,6 @@ limbo:
 logging:
   debug: false
 
-# Idioma de los mensajes (es, en)
-language: "es"
+# Message language (en, es)
+# Idioma de los mensajes (en, es)
+language: "en"

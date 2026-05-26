@@ -168,20 +168,20 @@ public class VelocityConfigManager {
 
     private void saveConfig() {
         if (loader == null) {
-            plugin.getLogger().error("No se pudo guardar config.yml: loader no inicializado.");
+            plugin.getLogger().error("Could not save config.yml: loader not initialized.");
             return;
         }
         try {
             loader.save(root);
-            plugin.getLogger().debug("Configuración guardada correctamente.");
+            plugin.getLogger().debug("Configuration saved successfully.");
         } catch (IOException e) {
-            plugin.getLogger().error("Error guardando config.yml", e);
+            plugin.getLogger().error("Error saving config.yml", e);
         }
     }
 
     public void reload() {
         loadConfig();
-        plugin.getLogger().debug("Configuración recargada.");
+        plugin.getLogger().debug("Configuration reloaded.");
     }
 
     private String getString(String fallback, Object[]... paths) {
