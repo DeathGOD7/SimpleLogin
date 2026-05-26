@@ -29,7 +29,7 @@ public class RegisterCommand implements RawCommand {
         }
 
         if (!player.hasPermission("simplelogin.register")) {
-            player.sendMessage(plugin.getMessageManager().getMessage("errors.no_permission"));
+            player.sendMessage(plugin.getMessageManager().getMessage("command.no_permission"));
             return;
         }
 
