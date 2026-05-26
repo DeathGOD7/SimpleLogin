@@ -35,12 +35,12 @@ public class PremiumCommand implements CommandExecutor {
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(plugin.getMessageManager().getMessage("errors.only_players"));
+            sender.sendMessage(plugin.getMessageManager().getMessage("command.only_players"));
             return true;
         }
 
         if (!player.hasPermission("simplelogin.premium")) {
-            player.sendMessage(plugin.getMessageManager().getMessage("errors.no_permission"));
+            player.sendMessage(plugin.getMessageManager().getMessage("command.no_permission"));
             return true;
         }
         if (args.length == 0 || !args[0].equalsIgnoreCase("confirm")) {
@@ -74,6 +74,7 @@ public class PremiumCommand implements CommandExecutor {
                     if (optAccount.isPresent()) {
                         Account account = optAccount.get();
                         account.setPremiumUuid(premiumUuid);
+                        account.setPremium(true);
                         account.setVerificationPending(true);
 
                         plugin.getDatabaseManager().updateAccount(account).thenRun(() ->
@@ -92,6 +93,7 @@ public class PremiumCommand implements CommandExecutor {
                                     }
                                     Account account = newOpt.get();
                                     account.setPremiumUuid(premiumUuid);
+                                    account.setPremium(true);
                                     account.setVerificationPending(true);
 
                                     plugin.getDatabaseManager().updateAccount(account).thenRun(() ->

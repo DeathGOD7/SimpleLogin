@@ -27,12 +27,12 @@ public class LoginCommand implements CommandExecutor, TabCompleter {
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(plugin.getMessageManager().getMessage("errors.only_players"));
+            sender.sendMessage(plugin.getMessageManager().getMessage("command.only_players"));
             return true;
         }
 
         if (!player.hasPermission("simplelogin.login")) {
-            player.sendMessage(plugin.getMessageManager().getMessage("errors.no_permission"));
+            player.sendMessage(plugin.getMessageManager().getMessage("command.no_permission"));
             return true;
         }
 
@@ -73,9 +73,9 @@ public class LoginCommand implements CommandExecutor, TabCompleter {
                     rateLimiter.recordFailure(ip);
                     int remaining = 5 - 1;
                     if (remaining > 0) {
-                        player.sendMessage(Component.text("Contraseña incorrecta. Intentos restantes: " + remaining).color(NamedTextColor.RED));
+                        player.sendMessage(Component.text("Incorrect password. Remaining attempts: " + remaining).color(NamedTextColor.RED));
                     } else {
-                        player.sendMessage(Component.text("Contraseña incorrecta. Has sido bloqueado temporalmente.").color(NamedTextColor.RED));
+                        player.sendMessage(Component.text("Incorrect password. You have been temporarily blocked.").color(NamedTextColor.RED));
                     }
                 }
             });

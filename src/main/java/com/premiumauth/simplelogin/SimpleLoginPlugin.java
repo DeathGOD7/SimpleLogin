@@ -28,6 +28,15 @@ import java.util.UUID;
 import java.util.logging.Level;
 
 /**
+ * Main class of the simplelogin plugin for Paper (Backend).
+ *
+ * <p>Architecture: Velocity Proxy -> Paper Backend.</p>
+ * <ul>
+ *   <li>Velocity is responsible for enforcing online-mode for premium players.</li>
+ *   <li>Paper only manages the shared database, auto-login for premium
+ *       and password authentication for cracked players.</li>
+ * </ul>
+ *
  * Clase principal del plugin simplelogin para Paper (Backend).
  *
  * <p>Arquitectura: Velocity Proxy -> Paper Backend.</p>
@@ -62,7 +71,7 @@ public class SimpleLoginPlugin extends JavaPlugin {
             this.loginRateLimiter = new LoginRateLimiter();
 
             this.databaseManager.initializeSchema().thenRun(() -> {
-                getLogger().info("SimpleLogin-Paper habilitado correctamente (BD lista).");
+                getLogger().info("SimpleLogin-Paper DB Initialized");
                 Bukkit.getPluginManager().registerEvents(new AuthListener(this, sessionManager), this);
                 Bukkit.getPluginManager().registerEvents(new PremiumVerificationListener(this), this);
                 getCommand("premium").setExecutor(new PremiumCommand(this));
@@ -86,14 +95,15 @@ public class SimpleLoginPlugin extends JavaPlugin {
                     }
                 }, 20L, 20L);
 
-                getLogger().info("Listeners y comandos registrados.");
+                getLogger().info("Listeners and commands registered");
+                getLogger().info("SimpleLogin-Paper plugin enabled");
             }).exceptionally(ex -> {
-                getLogger().log(Level.SEVERE, "Error al inicializar el esquema de base de datos.", ex);
+                getLogger().log(Level.SEVERE, "Error initializing the database", ex);
                 Bukkit.getScheduler().runTask(this, () -> getServer().getPluginManager().disablePlugin(this));
                 return null;
             });
         } catch (Exception e) {
-            getLogger().log(Level.SEVERE, "Error critico al habilitar simplelogin-Paper", e);
+            getLogger().log(Level.SEVERE, "Error enabling the plugin", e);
             getServer().getPluginManager().disablePlugin(this);
         }
     }
@@ -106,7 +116,7 @@ public class SimpleLoginPlugin extends JavaPlugin {
         if (this.databaseManager != null) {
             this.databaseManager.shutdown();
         }
-        getLogger().info("SimpleLogin-Paper deshabilitado.");
+        getLogger().info("SimpleLogin-Paper disabled");
     }
 
     public static SimpleLoginPlugin getInstance() {
@@ -141,6 +151,10 @@ public class SimpleLoginPlugin extends JavaPlugin {
         return loginRateLimiter;
     }
 
+    public void startAuthentication(Player  player, Account account) {
+
+    }
+
     public void completeAuthentication(Player player, Account acc) {
         player.removePotionEffect(PotionEffectType.BLINDNESS);
         player.clearTitle();
@@ -156,7 +170,7 @@ public class SimpleLoginPlugin extends JavaPlugin {
         acc.setSessionExpiresAt(expiresAt);
 
         databaseManager.updateAccount(acc).exceptionally(ex -> {
-            getLogger().severe("Error actualizando sesion para " + player.getName());
+            getLogger().severe("Error updating session for " + player.getName());
             return null;
         });
 

@@ -151,8 +151,8 @@ public class AuthLimboManager {
 
                         String currentIp = player.getRemoteAddress().getAddress().getHostAddress();
                         if (plugin.getConfigManager().isIpBindingEnabled() && account.hasRegisteredIp() && !account.ipMatches(currentIp)) {
-                            player.sendMessage(plugin.getMessageManager().getMessage("limbo.ip_mismatch"));
-                            return;
+                            plugin.getLogger().warn("[IP-Binding] {} intenta login desde IP distinta. Registrada: {}, Actual: {}",
+                                    player.getUsername(), account.getRegisteredIp(), currentIp);
                         }
 
                         if (org.mindrot.jbcrypt.BCrypt.checkpw(password, account.getPasswordHash())) {
@@ -268,10 +268,9 @@ public class AuthLimboManager {
                 if (accountOpt.isPresent()) {
                     var account = accountOpt.get();
                     if (account.hasRegisteredIp() && !account.ipMatches(currentIp)) {
-                        player.disconnect(plugin.getMessageManager().getMessage("limbo.ip_mismatch"));
-                        plugin.getLogger().warn("[IP-Binding] {} bloqueado en initial server. IP registrada: {}, Actual: {}",
+                        plugin.getLogger().warn("[IP-Binding] {} con IP distinta en initial server. IP registrada: {}, Actual: {}",
                                 username, account.getRegisteredIp(), currentIp);
-                        return;
+                        player.sendMessage(plugin.getMessageManager().getMessage("limbo.ip_mismatch"));
                     }
                 }
             } catch (Exception e) {
@@ -279,18 +278,34 @@ public class AuthLimboManager {
             }
         }
 
-        Boolean isPremium = plugin.getPremiumStatus(username);
-        if (Boolean.TRUE.equals(isPremium)) {
-            String target = plugin.getConfigManager().getMainSpawnServer();
-            Optional<RegisteredServer> server = plugin.getProxy().getServer(target);
-            if (server.isPresent()) {
-                plugin.getLogger().debug("[Spawn] {} es premium. Initial server -> '{}'", username, target);
-                event.setInitialServer(server.get());
-            } else {
-                plugin.getLogger().error("[Spawn] Servidor main '{}' no encontrado para premium '{}'", target, username);
+        String target = plugin.getConfigManager().getMainSpawnServer();
+        Optional<RegisteredServer> server = plugin.getProxy().getServer(target);
+
+        try {
+            var accountOpt = plugin.getDatabaseManager().getAccountData(username)
+                    .orTimeout(5, TimeUnit.SECONDS).join();
+            if (accountOpt.isPresent()) {
+                var account = accountOpt.get();
+                boolean validSession = account.hasValidSession(player.getUniqueId(), currentIp);
+                if (validSession) {
+                    plugin.setPremiumStatus(username, account.hasValidPremiumSession(player.getUniqueId()));
+                    authManager.authenticate(player.getUniqueId());
+                    if (server.isPresent()) {
+                        plugin.getLogger().debug("[Spawn] {} tiene sesion valida. Initial server -> '{}'", username, target);
+                        event.setInitialServer(server.get());
+                    } else {
+                        plugin.getLogger().error("[Spawn] Servidor main '{}' no encontrado para '{}'", target, username);
+                    }
+                    return;
+                }
             }
-        } else if (!authManager.isAuthenticated(player.getUniqueId())) {
-            plugin.getLogger().debug("[Spawn] {} no es premium ni autenticado. Enviando al limbo.", username);
+        } catch (Exception e) {
+            plugin.getLogger().error("[Spawn] Error validando sesion de {} en initial server", username, e);
+        }
+
+        plugin.clearPremiumStatus(username);
+        if (!authManager.isAuthenticated(player.getUniqueId())) {
+            plugin.getLogger().debug("[Spawn] {} sin sesion valida. Enviando al limbo.", username);
             processingPlayers.add(player.getUniqueId());
             sendToLimbo(player);
         }
@@ -311,12 +326,6 @@ public class AuthLimboManager {
         // No interceptar si ya esta autenticado, es premium, o esta siendo procesado en limbo
         if (authManager.isAuthenticated(uuid)) {
             plugin.getLogger().debug("[Limbo] {} ya autenticado, permitiendo acceso al lobby.", username);
-            return;
-        }
-
-        Boolean isPremium = plugin.getPremiumStatus(username);
-        if (Boolean.TRUE.equals(isPremium)) {
-            plugin.getLogger().debug("[Limbo] {} es premium, permitiendo acceso al lobby.", username);
             return;
         }
 
@@ -342,19 +351,19 @@ public class AuthLimboManager {
                         var account = opt.orElse(null);
                         String currentIp = player.getRemoteAddress().getAddress().getHostAddress();
 
-                        if (plugin.getConfigManager().isIpBindingEnabled() && account != null
-                                && account.hasRegisteredIp() && !account.ipMatches(currentIp)) {
-                            player.disconnect(plugin.getMessageManager().getMessage("limbo.ip_mismatch"));
-                            plugin.getLogger().warn("[IP-Binding] {} bloqueado en limbo. IP registrada: {}, Actual: {}",
+                        if (plugin.getConfigManager().isIpBindingEnabled() && account != null && account.hasRegisteredIp() && !account.ipMatches(currentIp)) {
+                            player.sendMessage(plugin.getMessageManager().getMessage("limbo.ip_mismatch"));
+                            plugin.getLogger().warn("[IP-Binding] {} attempted to access lobby from different IP. Registered: {}, Current: {}",
                                     username, account.getRegisteredIp(), currentIp);
-                            return;
                         }
 
-                        if (account != null && account.hasValidSession(currentIp)) {
+                        if (account != null && account.hasValidSession(uuid, currentIp)) {
+                            plugin.setPremiumStatus(username, account.hasValidPremiumSession(uuid));
                             authManager.authenticate(uuid);
                             plugin.getLogger().debug("[Limbo] {} sesion valida, enviando directo al lobby.", username);
                             sendToLobbyDirect(player);
                         } else {
+                            plugin.clearPremiumStatus(username);
                             processingPlayers.add(uuid);
                             sendToLimbo(player);
                         }

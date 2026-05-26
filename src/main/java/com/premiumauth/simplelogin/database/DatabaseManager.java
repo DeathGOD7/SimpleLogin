@@ -56,7 +56,7 @@ public class DatabaseManager {
             boolean requireSSL = plugin.getConfigManager().getMysqlRequireSSL();
 
             if (!useSSL && !requireSSL) {
-                plugin.getLogger().warning("[SEGURIDAD] MySQL conectado sin SSL. Se recomienda habilitar requireSSL en config.yml para producción.");
+                plugin.getLogger().warning("[SECURITY] MySQL connected without SSL. It is recommended to enable requireSSL in config.yml for production.");
             }
 
             String sslMode = requireSSL ? "REQUIRED" : (useSSL ? "PREFERRED" : "DISABLED");
@@ -70,7 +70,7 @@ public class DatabaseManager {
             config.addDataSourceProperty("prepStmtCacheSize", "250");
             config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
         } else {
-            throw new UnsupportedOperationException("Base de datos no soportada: " + dbType);
+            throw new UnsupportedOperationException("Unsupported database type: " + dbType);
         }
 
         config.setPoolName("simpleloginPool");
@@ -97,20 +97,20 @@ public class DatabaseManager {
                          "last_ip VARCHAR(45)," +
                          "session_token VARCHAR(255)," +
                          "session_expires_at BIGINT" +
-                         ");";
-            try (Connection conn = dataSource.getConnection();
-                 Statement stmt = conn.createStatement()) {
-                stmt.execute(createTable);
-                // Migraciones para instalaciones previas
-                try { stmt.execute("ALTER TABLE accounts ADD COLUMN password_hash VARCHAR(255);"); } catch (SQLException ignored) {}
-                try { stmt.execute("ALTER TABLE accounts ADD COLUMN is_verification_pending INTEGER DEFAULT 0;"); } catch (SQLException ignored) {}
-                try { stmt.execute("ALTER TABLE accounts ADD COLUMN last_ip VARCHAR(45);"); } catch (SQLException ignored) {}
-                try { stmt.execute("ALTER TABLE accounts ADD COLUMN session_token VARCHAR(255);"); } catch (SQLException ignored) {}
-                try { stmt.execute("ALTER TABLE accounts ADD COLUMN session_expires_at BIGINT;"); } catch (SQLException ignored) {}
-            } catch (SQLException e) {
-                plugin.getLogger().log(Level.SEVERE, "Error creando tabla accounts", e);
-                throw new RuntimeException(e);
-            }
+                          ");";
+             try (Connection conn = dataSource.getConnection();
+                  Statement stmt = conn.createStatement()) {
+                 stmt.execute(createTable);
+                 // Migrations for previous installations
+                 try { stmt.execute("ALTER TABLE accounts ADD COLUMN password_hash VARCHAR(255);"); } catch (SQLException ignored) {}
+                 try { stmt.execute("ALTER TABLE accounts ADD COLUMN is_verification_pending INTEGER DEFAULT 0;"); } catch (SQLException ignored) {}
+                 try { stmt.execute("ALTER TABLE accounts ADD COLUMN last_ip VARCHAR(45);"); } catch (SQLException ignored) {}
+                 try { stmt.execute("ALTER TABLE accounts ADD COLUMN session_token VARCHAR(255);"); } catch (SQLException ignored) {}
+                 try { stmt.execute("ALTER TABLE accounts ADD COLUMN session_expires_at BIGINT;"); } catch (SQLException ignored) {}
+             } catch (SQLException e) {
+                 plugin.getLogger().log(Level.SEVERE, "Error creating accounts table", e);
+                 throw new RuntimeException(e);
+             }
         });
     }
 

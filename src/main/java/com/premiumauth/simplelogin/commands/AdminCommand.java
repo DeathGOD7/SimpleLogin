@@ -26,7 +26,7 @@ public class AdminCommand implements CommandExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!sender.hasPermission("simplelogin.admin")) {
-            sender.sendMessage(plugin.getMessageManager().getMessage("errors.no_permission"));
+            sender.sendMessage(plugin.getMessageManager().getMessage("command.no_permission"));
             return true;
         }
 
@@ -40,7 +40,7 @@ public class AdminCommand implements CommandExecutor {
         switch (subCommand) {
             case "setspawn":
                 if (!(sender instanceof Player player)) {
-                    sender.sendMessage(plugin.getMessageManager().getMessage("errors.only_players"));
+                    sender.sendMessage(plugin.getMessageManager().getMessage("command.only_players"));
                     return true;
                 }
                 if (args.length < 2) {

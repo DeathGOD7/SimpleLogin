@@ -2,42 +2,42 @@ name: SimpleLogin
 version: '${project.version}'
 main: com.premiumauth.simplelogin.SimpleLoginPlugin
 api-version: '1.20'
-author: ripale
-description: Sistema de autenticación hibrido Premium/Cracked para Paper/Velocity.
+author: ripale, DeathGOD7
+description: "Hybrid Premium/Cracked authentication system for Paper/Velocity."
 commands:
   premium:
-    description: Gestiona el estado premium de tu cuenta.
+    description: "Manage your account's Premium status."
     usage: /premium [confirm]
     permission: simplelogin.premium
-    permission-message: No tienes permiso para usar este comando.
+    permission-message: "You do not have permission to use this command."
   register:
-    description: Registra una contraseña para tu cuenta.
-    usage: /register <contraseña> <confirmar>
+    description: "Register a password for your account."
+    usage: /register <password> <confirm>
     aliases: [reg, r]
     permission: simplelogin.register
-    permission-message: No tienes permiso para usar este comando.
+    permission-message: "You do not have permission to use this command."
   login:
-    description: Inicia sesión con tu contraseña.
-    usage: /login <contraseña>
+    description: "Login with your password."
+    usage: /login <password>
     aliases: [log, l]
     permission: simplelogin.login
-    permission-message: No tienes permiso para usar este comando.
+    permission-message: "You do not have permission to use this command."
   simplelogin:
-    description: Comandos de administración.
+    description: "Administration commands."
     usage: /simplelogin
     aliases: [sl]
     permission: simplelogin.admin
-    permission-message: No tienes permiso para usar este comando.
+    permission-message: "You do not have permission to use this command."
 permissions:
   simplelogin.premium:
-    description: Permite usar /premium.
+    description: "Allows usage of /premium."
     default: true
   simplelogin.register:
-    description: Permite usar /register.
+    description: "Allows usage of /register."
     default: true
   simplelogin.login:
-    description: Permite usar /login.
+    description: "Allows usage of /login."
     default: true
   simplelogin.admin:
-    description: Permite acceder a los comandos de administración.
+    description: "Allows access to admin commands."
     default: op

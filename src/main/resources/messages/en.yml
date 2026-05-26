@@ -1,6 +1,9 @@
 prefix: "<gradient:#00b4d8:#48cae4>SimpleLogin</gradient>"
 
-errors:
+general:
+  error: "<red><bold>✘</bold></red> <gray>An error occurred. Contact the administration.</gray>"
+
+command:
   no_permission: "<red><bold>✘</bold></red> <gray>You do not have permission to execute this command.</gray>"
   only_players: "<red><bold>✘</bold></red> <gray>This command can only be used by players.</gray>"
 
@@ -43,9 +46,10 @@ velocity:
     <gray>This account is linked to an official Minecraft license.</gray>
     <gray>Please log in using your official launcher.</gray>
 
+
 limbo:
   login_prompt: "<gray>Use <white><bold>/login <password></bold></white> to log in.</gray>"
-  register_prompt: "<gray>Use <white><bold>/register <password> <password></bold></white> to create your account.</gray>"
+  register_prompt: "<gray>Use <white><bold>/register <password> <confirm></bold></white> to create your account.</gray>"
   subtitle_prompt: "<gradient:#ffd166:#ef476f>Authentication Required</gradient>"
   login_usage: "<red><bold>✘</bold></red> <gray>Usage: <white>/login <password></white></gray>"
   register_usage: "<red><bold>✘</bold></red> <gray>Usage: <white>/register <password> <confirm></white></gray>"
@@ -62,9 +66,6 @@ limbo:
   session_restored: "<green><bold>✔</bold></green> <gray>Active session restored. Redirecting...</gray>"
   error: "<red><bold>✘</bold></red> <gray>An unexpected error occurred. Contact an administrator.</gray>"
   ip_mismatch: "<red><bold>⚠</bold></red> <gray>Unrecognized IP. If this is a mistake, contact an administrator.</gray>"
-
-general:
-  error: "<red><bold>✘</bold></red> <gray>An error occurred. Contact the administration.</gray>"
 
 admin:
   reload_success: "<green><bold>✔</bold></green> <gray>Configuration and messages reloaded.</gray>"

@@ -62,7 +62,7 @@ public class VelocityDatabaseManager {
             boolean requireSSL = configManager.isRequireSsl();
 
             if (!useSSL && !requireSSL) {
-                plugin.getLogger().warn("[SEGURIDAD] MySQL conectado sin SSL. Se recomienda habilitar requireSSL en config.yml para producción.");
+                plugin.getLogger().warn("[SECURITY] MySQL connected without SSL. It is recommended to enable requireSSL in config.yml for production.");
             }
 
             String sslMode = requireSSL ? "REQUIRED" : (useSSL ? "PREFERRED" : "DISABLED");
@@ -75,9 +75,9 @@ public class VelocityDatabaseManager {
             config.addDataSourceProperty("cachePrepStmts", "true");
             config.addDataSourceProperty("prepStmtCacheSize", "250");
             config.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
-            plugin.getLogger().info("BD MySQL/MariaDB lista (SSL: {}).", sslMode);
+            plugin.getLogger().info("MySQL/MariaDB database ready (SSL: {}).", sslMode);
         } else {
-            throw new UnsupportedOperationException("Base de datos no soportada: " + dbType);
+            throw new UnsupportedOperationException("Unsupported database type: " + dbType);
         }
 
         config.setPoolName("SimpleLoginVelocityPool");
@@ -116,7 +116,7 @@ public class VelocityDatabaseManager {
                 try { stmt.execute("ALTER TABLE accounts ADD COLUMN session_expires_at BIGINT;"); } catch (SQLException ignored) {}
                 try { stmt.execute("ALTER TABLE accounts ADD COLUMN registered_ip VARCHAR(45);"); } catch (SQLException ignored) {}
             } catch (SQLException e) {
-                plugin.getLogger().error("Error creando tabla accounts", e);
+                plugin.getLogger().error("Error creating accounts table", e);
                 throw new RuntimeException(e);
             }
         });
@@ -221,7 +221,7 @@ public class VelocityDatabaseManager {
                 stmt.setString(3, lowerName);
                 stmt.executeUpdate();
             } catch (SQLException e) {
-                plugin.getLogger().error("Error actualizando sesión de: {}", username, e);
+                plugin.getLogger().error("Error updating session for: {}", username, e);
                 throw new RuntimeException(e);
             }
         });
@@ -236,7 +236,7 @@ public class VelocityDatabaseManager {
                 stmt.setString(1, lowerName);
                 stmt.executeUpdate();
             } catch (SQLException e) {
-                plugin.getLogger().error("Error limpiando sesión de: {}", username, e);
+                plugin.getLogger().error("Error clearing session for: {}", username, e);
                 throw new RuntimeException(e);
             }
         });

@@ -22,8 +22,8 @@ public class SessionManager {
      */
     public PlayerSession createSession(String username, UUID uniqueId, boolean premiumAuthenticated) {
         PlayerSession session = new PlayerSession(username, uniqueId, premiumAuthenticated);
-        activeSessions.put(uniqueId, session);
-        return session;
+        PlayerSession prev = activeSessions.putIfAbsent(uniqueId, session);
+        return prev == null ? session : prev;
     }
 
     /**
