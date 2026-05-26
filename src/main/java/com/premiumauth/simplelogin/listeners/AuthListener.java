@@ -76,7 +76,7 @@ public class AuthListener implements Listener {
         try {
             optAccount = databaseManager.getAccount(username).join();
         } catch (Exception e) {
-            plugin.getLogger().severe("Error de BD al validar pre-login de " + username);
+            plugin.getLogger().severe("Database error while validating pre-login for " + username);
             event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER,
                     plugin.getMessageManager().getMessage("general.error"));
             return;
@@ -85,9 +85,9 @@ public class AuthListener implements Listener {
         if (optAccount.isEmpty()) {
             try {
                 databaseManager.createAccount(username, incomingUuid).join();
-                plugin.getLogger().info("Nueva cuenta creada para: " + username);
+                plugin.getLogger().info("Created new account for: " + username);
             } catch (Exception e) {
-                plugin.getLogger().severe("Error creando cuenta para " + username);
+                plugin.getLogger().severe("Error creating account for " + username);
                 event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER,
                         plugin.getMessageManager().getMessage("general.error"));
             }
@@ -122,6 +122,7 @@ public class AuthListener implements Listener {
 
     private void handleJoinSession(Player player, Account account) {
         UUID uuid = player.getUniqueId();
+        String currentIp = getCurrentIp(player);
         PlayerSession session = sessionManager.getSession(uuid);
 
         if (session != null) {
@@ -129,18 +130,23 @@ public class AuthListener implements Listener {
             return;
         }
 
-        // Session not yet present. This can happen when verification is still
-        // being processed by PremiumVerificationListener, so wait a moment for
-        // the authoritative session to arrive before falling back.
-        plugin.getLogger().info("Session not yet present for " + player.getName() + ", deferring join handling.");
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            PlayerSession resolved = sessionManager.getSession(uuid);
-            if (resolved == null) {
-                plugin.getLogger().warning("No session created after defer for " + player.getName() + ". Creating temporary non-premium session.");
-                resolved = sessionManager.createSession(player.getName(), uuid, false);
-            }
-            applyJoinSession(player, account, resolved);
-        }, 10L);
+        if (account.hasValidSession(uuid, currentIp)) {
+            PlayerSession restored = sessionManager.createAuthenticatedSession(
+                    player.getName(),
+                    uuid,
+                    account.hasValidPremiumSession(uuid)
+            );
+            applyJoinSession(player, account, restored);
+            return;
+        }
+
+        if (account.isVerificationPending()) {
+            plugin.getLogger().info("Pending premium verification for " + player.getName() + ", waiting for the proxy handshake to finish.");
+            waitForVerification(player, 10L, 5);
+            return;
+        }
+
+        promptForAuthentication(player);
     }
 
     private void applyJoinSession(Player player, Account account, PlayerSession session) {
@@ -149,26 +155,82 @@ public class AuthListener implements Listener {
                 player.sendMessage(plugin.getMessageManager().getMessage("premium.auto_login"));
                 teleportToSpawn(player, "main");
             } else if (session.isLocallyAuthenticated()) {
-                player.sendMessage(Component.text("Has iniciado sesion automaticamente.").color(NamedTextColor.GREEN));
+                player.sendMessage(plugin.getMessageManager().getMessage("auth.session_restored"));
                 teleportToSpawn(player, "main");
             }
             return;
         }
 
+        promptForAuthentication(player);
+    }
+
+    private void waitForVerification(Player player, long delayTicks, int attemptsRemaining) {
+        if (attemptsRemaining <= 0 || !player.isOnline()) {
+            promptForAuthentication(player);
+            return;
+        }
+
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (!player.isOnline()) {
+                return;
+            }
+
+            databaseManager.getAccount(player.getName()).thenAccept(optAccount -> plugin.getServer().getScheduler().runTask(plugin, () -> {
+                if (!player.isOnline()) {
+                    return;
+                }
+
+                if (optAccount.isEmpty()) {
+                    promptForAuthentication(player);
+                    return;
+                }
+
+                Account currentAccount = optAccount.get();
+                UUID uuid = player.getUniqueId();
+                String currentIp = getCurrentIp(player);
+                PlayerSession session = sessionManager.getSession(uuid);
+
+                if (session != null) {
+                    applyJoinSession(player, currentAccount, session);
+                    return;
+                }
+
+                if (currentAccount.hasValidSession(uuid, currentIp)) {
+                    PlayerSession restored = sessionManager.createAuthenticatedSession(
+                            player.getName(),
+                            uuid,
+                            currentAccount.hasValidPremiumSession(uuid)
+                    );
+                    applyJoinSession(player, currentAccount, restored);
+                    return;
+                }
+
+                if (currentAccount.isVerificationPending()) {
+                    waitForVerification(player, delayTicks, attemptsRemaining - 1);
+                    return;
+                }
+
+                promptForAuthentication(player);
+            }));
+        }, delayTicks);
+    }
+
+    private void promptForAuthentication(Player player) {
         player.sendMessage(plugin.getMessageManager().getMessage("auth.must_login"));
         teleportToSpawn(player, "auth");
         applyAuthEffects(player);
+        sessionManager.createSession(player.getName(), player.getUniqueId(), false);
     }
 
     private void persistLastJoin(Account account, String username) {
         databaseManager.updateAccount(account).exceptionally(ex -> {
-            plugin.getLogger().warning("No se pudo actualizar last_join de " + username);
+            plugin.getLogger().warning("Unable to save last join for " + username);
             return null;
         });
     }
 
     private boolean isValidSession(PlayerSession session, Account account, Player player) {
-        String currentIp = player.getAddress() != null ? player.getAddress().getAddress().getHostAddress() : "";
+        String currentIp = getCurrentIp(player);
         boolean sessionUuidMatches = player.getUniqueId().equals(session.getUniqueId());
 
         if (!sessionUuidMatches) return false;
@@ -186,6 +248,10 @@ public class AuthListener implements Listener {
         }
     }
 
+    private String getCurrentIp(Player player) {
+        return player.getAddress() != null ? player.getAddress().getAddress().getHostAddress() : "";
+    }
+
 
 
     private void applyAuthEffects(Player player) {
@@ -193,7 +259,7 @@ public class AuthListener implements Listener {
         player.setFreezeTicks(player.getMaxFreezeTicks());
         Title title = Title.title(
                 Component.text("SimpleLogin").color(NamedTextColor.GOLD),
-                Component.text("Usa /login or /register").color(NamedTextColor.YELLOW),
+                plugin.getMessageManager().getMessage("auth.auth_required_subtitle"),
                 Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(10), Duration.ofMillis(300))
         );
         player.showTitle(title);

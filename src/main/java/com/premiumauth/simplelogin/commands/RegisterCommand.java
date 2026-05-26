@@ -3,8 +3,6 @@ package com.premiumauth.simplelogin.commands;
 import com.premiumauth.simplelogin.SimpleLoginPlugin;
 import com.premiumauth.simplelogin.models.Account;
 import com.premiumauth.simplelogin.utils.LoginRateLimiter;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -37,7 +35,7 @@ public class RegisterCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length != 2) {
-            player.sendMessage(Component.text("Usage: /register <password> <confirm>").color(NamedTextColor.RED));
+            player.sendMessage(plugin.getMessageManager().getMessage("auth.register_usage"));
             return true;
         }
 
@@ -50,7 +48,7 @@ public class RegisterCommand implements CommandExecutor, TabCompleter {
         }
 
         if (password.length() < plugin.getConfigManager().getMinPasswordLength()) {
-            player.sendMessage(Component.text("Password must be at least 8 characters.").color(NamedTextColor.RED));
+            player.sendMessage(plugin.getMessageManager().getMessage("auth.password_too_short", java.util.Map.of("min_length", String.valueOf(plugin.getConfigManager().getMinPasswordLength()))));
             return true;
         }
 
@@ -60,14 +58,14 @@ public class RegisterCommand implements CommandExecutor, TabCompleter {
 
         if (rateLimiter.isBlocked(currentIp)) {
             long remaining = rateLimiter.getRemainingCooldown(currentIp) / 1000;
-            player.sendMessage(Component.text("Too many attempts. Wait " + remaining + " seconds.").color(NamedTextColor.RED));
+            player.sendMessage(plugin.getMessageManager().getMessage("auth.register_rate_limited", java.util.Map.of("remaining", String.valueOf(remaining))));
             return true;
         }
 
         plugin.getDatabaseManager().getAccountsCountByIp(currentIp).thenAccept(count -> {
             if (count >= maxAccounts) {
                 plugin.getServer().getScheduler().runTask(plugin, () -> {
-                    player.sendMessage(Component.text("You have reached the maximum account limit per IP (" + maxAccounts + ").").color(NamedTextColor.RED));
+                    player.sendMessage(plugin.getMessageManager().getMessage("auth.account_limit_reached", java.util.Map.of("max_accounts", String.valueOf(maxAccounts))));
                 });
                 return;
             }
@@ -75,7 +73,7 @@ public class RegisterCommand implements CommandExecutor, TabCompleter {
             plugin.getDatabaseManager().getAccount(player.getName()).thenAccept(optAccount -> {
                 if (optAccount.isPresent() && optAccount.get().isRegistered()) {
                     plugin.getServer().getScheduler().runTask(plugin, () -> {
-                        player.sendMessage(plugin.getMessageManager().getMessage("auth.already_logged_in"));
+                        player.sendMessage(plugin.getMessageManager().getMessage("auth.already_registered"));
                     });
                     return;
                 }

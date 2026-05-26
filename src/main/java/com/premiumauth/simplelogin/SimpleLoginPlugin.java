@@ -20,6 +20,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.potion.PotionEffectType;
 import com.premiumauth.simplelogin.models.Account;
 import org.bukkit.scheduler.BukkitTask;
@@ -74,14 +75,12 @@ public class SimpleLoginPlugin extends JavaPlugin {
                 getLogger().info("SimpleLogin-Paper DB Initialized");
                 Bukkit.getPluginManager().registerEvents(new AuthListener(this, sessionManager), this);
                 Bukkit.getPluginManager().registerEvents(new PremiumVerificationListener(this), this);
-                getCommand("premium").setExecutor(new PremiumCommand(this));
+                registerCommand("premium", new PremiumCommand(this), null);
                 RegisterCommand registerCommand = new RegisterCommand(this);
                 LoginCommand loginCommand = new LoginCommand(this);
-                getCommand("register").setExecutor(registerCommand);
-                getCommand("register").setTabCompleter(registerCommand);
-                getCommand("login").setExecutor(loginCommand);
-                getCommand("login").setTabCompleter(loginCommand);
-                getCommand("simplelogin").setExecutor(new AdminCommand(this));
+                registerCommand("register", registerCommand, registerCommand);
+                registerCommand("login", loginCommand, loginCommand);
+                registerCommand("simplelogin", new AdminCommand(this), null);
 
                 getServer().getMessenger().registerOutgoingPluginChannel(this, "BungeeCord");
                 getServer().getMessenger().registerOutgoingPluginChannel(this, "simplelogin:admin");
@@ -174,7 +173,7 @@ public class SimpleLoginPlugin extends JavaPlugin {
             return null;
         });
 
-        sessionManager.authenticate(player.getUniqueId());
+        sessionManager.createAuthenticatedSession(player.getName(), player.getUniqueId(), false);
 
         String targetServer = configManager.getTargetServer();
         if (targetServer != null && !targetServer.trim().isEmpty()) {
@@ -188,6 +187,19 @@ public class SimpleLoginPlugin extends JavaPlugin {
             if (mainSpawn != null) {
                 player.teleportAsync(mainSpawn);
             }
+        }
+    }
+
+    private void registerCommand(String name, org.bukkit.command.CommandExecutor executor, org.bukkit.command.TabCompleter tabCompleter) {
+        PluginCommand command = getCommand(name);
+        if (command == null) {
+            getLogger().severe("Missing command registration for /" + name + " in plugin.yml");
+            return;
+        }
+
+        command.setExecutor(executor);
+        if (tabCompleter != null) {
+            command.setTabCompleter(tabCompleter);
         }
     }
 }

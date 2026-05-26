@@ -3,8 +3,6 @@ package com.premiumauth.simplelogin.commands;
 import com.premiumauth.simplelogin.SimpleLoginPlugin;
 import com.premiumauth.simplelogin.models.Account;
 import com.premiumauth.simplelogin.utils.LoginRateLimiter;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -37,7 +35,7 @@ public class LoginCommand implements CommandExecutor, TabCompleter {
         }
 
         if (args.length != 1) {
-            player.sendMessage(Component.text("Uso: /login <contrasena>").color(NamedTextColor.RED));
+            player.sendMessage(plugin.getMessageManager().getMessage("auth.login_usage"));
             return true;
         }
 
@@ -46,7 +44,7 @@ public class LoginCommand implements CommandExecutor, TabCompleter {
 
         if (rateLimiter.isBlocked(ip)) {
             long remaining = rateLimiter.getRemainingCooldown(ip) / 1000;
-            player.sendMessage(Component.text("Demasiados intentos fallidos. Espera " + remaining + " segundos antes de intentar de nuevo.").color(NamedTextColor.RED));
+            player.sendMessage(plugin.getMessageManager().getMessage("auth.login_rate_limited", java.util.Map.of("remaining", String.valueOf(remaining))));
             return true;
         }
 
@@ -71,11 +69,11 @@ public class LoginCommand implements CommandExecutor, TabCompleter {
                     player.sendMessage(plugin.getMessageManager().getMessage("auth.login_success"));
                 } else {
                     rateLimiter.recordFailure(ip);
-                    int remaining = 5 - 1;
-                    if (remaining > 0) {
-                        player.sendMessage(Component.text("Incorrect password. Remaining attempts: " + remaining).color(NamedTextColor.RED));
+                    if (rateLimiter.isBlocked(ip)) {
+                        long remaining = rateLimiter.getRemainingCooldown(ip) / 1000;
+                        player.sendMessage(plugin.getMessageManager().getMessage("auth.login_blocked", java.util.Map.of("remaining", String.valueOf(remaining))));
                     } else {
-                        player.sendMessage(Component.text("Incorrect password. You have been temporarily blocked.").color(NamedTextColor.RED));
+                        player.sendMessage(plugin.getMessageManager().getMessage("auth.wrong_password"));
                     }
                 }
             });
