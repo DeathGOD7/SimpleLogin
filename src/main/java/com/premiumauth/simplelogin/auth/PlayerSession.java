@@ -3,7 +3,7 @@ package com.premiumauth.simplelogin.auth;
 import java.util.UUID;
 
 /**
- * Representa el estado de una sesion activa de jugador en memoria.
+ * Represents the status of an active player session in memory.
  */
 public class PlayerSession {
 

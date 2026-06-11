@@ -1,9 +1,9 @@
 {
-  "id": "simplelogin",
-  "name": "SimpleLogin-Velocity",
+  "id": "${project.id}",
+  "name": "${project.name}",
   "version": "${project.version}",
-  "description": "Hybrid Premium/Cracked authentication system for Velocity with built-in limbo.",
-  "authors": ["ripale" , "DeathGOD7"],
+  "description": "${project.description}",
+  "authors": ["${project.developers}"],
   "dependencies": [
     {
       "id": "limboapi",

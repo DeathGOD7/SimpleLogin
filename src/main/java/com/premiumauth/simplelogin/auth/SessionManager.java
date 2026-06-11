@@ -5,20 +5,20 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Gestiona las sesiones activas de jugadores en memoria.
- * Thread-safe mediante ConcurrentHashMap.
+ * Manage active player sessions in memory.
+ * Thread-safe using ConcurrentHashMap.
  */
 public class SessionManager {
 
     private final Map<UUID, PlayerSession> activeSessions = new ConcurrentHashMap<>();
 
-    /**
-     * Registra una nueva sesion para un jugador.
+/**
+     * Register a new session for one player.
      *
-     * @param username               nombre del jugador.
-     * @param uniqueId               UUID con el que entro al servidor.
-     * @param premiumAuthenticated   true si fue validado como sesion premium legitima.
-     * @return la sesion creada.
+     * @param username player's name.
+     * @param uniqueId UUID with which I log in to the server.
+     * @param premiumAuthenticated true if validated as a legitimate premium session.
+     * @return the session created.
      */
     public PlayerSession createSession(String username, UUID uniqueId, boolean premiumAuthenticated) {
         PlayerSession session = new PlayerSession(username, uniqueId, premiumAuthenticated);
@@ -27,29 +27,29 @@ public class SessionManager {
     }
 
     /**
-     * Obtiene la sesion activa de un jugador.
+     * Gets a player's active session.
      *
-     * @param uniqueId UUID del jugador.
-     * @return la sesion o null si no existe.
+     * @param uniqueId UUID of the player.
+     * @return the session or null if it does not exist.
      */
     public PlayerSession getSession(UUID uniqueId) {
         return activeSessions.get(uniqueId);
     }
 
     /**
-     * Elimina la sesion de un jugador.
+     * Deletes a player's session.
      *
-     * @param uniqueId UUID del jugador.
+     * @param uniqueId UUID of the player.
      */
     public void removeSession(UUID uniqueId) {
         activeSessions.remove(uniqueId);
     }
 
     /**
-     * Verifica si un jugador tiene una sesion premium valida activa.
+     * Check if a player has a valid premium session active.
      *
-     * @param uniqueId UUID del jugador.
-     * @return true si la sesion existe y fue autenticada como premium.
+     * @param uniqueId UUID of the player.
+     * @return true if the session exists and was authenticated as premium.
      */
     public boolean isPremiumAuthenticated(UUID uniqueId) {
         PlayerSession session = activeSessions.get(uniqueId);
@@ -57,11 +57,11 @@ public class SessionManager {
     }
 
     /**
-     * Verifica si un jugador esta autenticado localmente (/login o /register)
-     * o si es premium auto-autenticado.
+     * Check if a player is locally authenticated (/login or /register)
+     * or if it is premium self-authenticated.
      *
-     * @param uniqueId UUID del jugador.
-     * @return true si puede interactuar libremente.
+     * @param uniqueId UUID of the player.
+     * @return true if you can interact freely.
      */
     public boolean isAuthenticated(UUID uniqueId) {
         PlayerSession session = activeSessions.get(uniqueId);
@@ -69,9 +69,9 @@ public class SessionManager {
     }
 
     /**
-     * Marca una sesion como autenticada localmente.
+     * Mark a session as locally authenticated.
      *
-     * @param uniqueId UUID del jugador.
+     * @param uniqueId UUID of the player.
      */
     public void authenticate(UUID uniqueId) {
         PlayerSession session = activeSessions.get(uniqueId);

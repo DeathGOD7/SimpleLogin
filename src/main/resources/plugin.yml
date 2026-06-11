@@ -1,11 +1,9 @@
-name: SimpleLogin
-version: '${project.version}'
+name: "${project.name}"
+version: "${project.version}"
 main: com.premiumauth.simplelogin.SimpleLoginPlugin
 api-version: '1.20'
-authors:
-  - ripale
-  - DeathGOD7
-description: "Hybrid Premium/Cracked authentication system for Paper/Velocity."
+authors: ["${project.developers}"]
+description: "${project.description}"
 commands:
   premium:
     description: "Manage your account's Premium status."

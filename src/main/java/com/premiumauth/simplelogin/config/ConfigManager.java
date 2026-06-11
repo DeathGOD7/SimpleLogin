@@ -12,9 +12,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 
-/**
- * Gestiona la carga, recarga y persistencia del archivo config.yml.
- */
 public class ConfigManager {
 
     private final SimpleLoginPlugin plugin;
@@ -41,7 +38,7 @@ public class ConfigManager {
                     configFile.createNewFile();
                 }
             } catch (IOException e) {
-                plugin.getLogger().severe("No se pudo crear config.yml: " + e.getMessage());
+                plugin.getLogger().severe("Couldn't create config.yml: " + e.getMessage());
             }
         }
 
@@ -83,7 +80,7 @@ public class ConfigManager {
         try {
             config.save(configFile);
         } catch (IOException e) {
-            plugin.getLogger().severe("No se pudo guardar config.yml: " + e.getMessage());
+            plugin.getLogger().severe("Couldn't save config.yml: " + e.getMessage());
         }
     }
 
@@ -121,7 +118,7 @@ public class ConfigManager {
     public boolean isDebugLoggingEnabled() { return config.getBoolean("logging.debug", false); }
 
     public String getLanguage() {
-        return config.getString("language", "es").toLowerCase();
+        return config.getString("language", "en").toLowerCase();
     }
 
     public Location getSpawn(String type) {

@@ -37,15 +37,6 @@ import java.util.logging.Level;
  *   <li>Paper only manages the shared database, auto-login for premium
  *       and password authentication for cracked players.</li>
  * </ul>
- *
- * Clase principal del plugin simplelogin para Paper (Backend).
- *
- * <p>Arquitectura: Velocity Proxy -> Paper Backend.</p>
- * <ul>
- *   <li>Velocity se encarga de forzar online-mode para jugadores premium.</li>
- *   <li>Paper solo gestiona la base de datos compartida, el auto-login para premium
- *       y la autenticacion por contrasena para jugadores cracked.</li>
- * </ul>
  */
 public class SimpleLoginPlugin extends JavaPlugin {
 
@@ -99,6 +90,7 @@ public class SimpleLoginPlugin extends JavaPlugin {
                 getLogger().info("Listeners and commands registered.");
 
                 UpdateChecker.check().thenAccept(latest -> {
+                    @SuppressWarnings("deprecation")
                     String current = getDescription().getVersion();
                     String latestVer = UpdateChecker.stripV(latest);
                     if (latest != null && !current.equals(latestVer)) {

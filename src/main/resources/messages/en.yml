@@ -61,7 +61,6 @@ velocity:
   too_many_connections: "<red><bold>⚠</bold></red> <gray>Too many connections. Please wait and try again.</gray>"
   auth_error: "<red><bold>⚠</bold></red> <gray>Authentication error. Please try again later.</gray>"
 
-
 limbo:
   login_prompt: "<gray>Use <white><bold>/login <password></bold></white> to log in.</gray>"
   register_prompt: "<gray>Use <white><bold>/register <password> <confirm></bold></white> to create your account.</gray>"
@@ -84,6 +83,9 @@ limbo:
   ip_mismatch: "<red><bold>⚠</bold></red> <gray>Unrecognized IP. If this is a mistake, contact an administrator.</gray>"
   lobby_not_configured: "<red><bold>✘</bold></red> <gray>Error: Lobby not configured.</gray>"
   auto_login: "<green><bold>✔</bold></green> <gray>You have been logged in automatically.</gray>"
+
+database:
+  update_error: "<red><bold>✘</bold></red> <gray>Database update failed.</gray>"
 
 admin:
   no_permission: "<red><bold>✘</bold></red> <gray>You do not have permission to use this command.</gray>"

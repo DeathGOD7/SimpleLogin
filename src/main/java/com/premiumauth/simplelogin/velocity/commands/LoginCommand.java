@@ -54,9 +54,8 @@ public class LoginCommand implements RawCommand {
                 }
 
                 String currentIp = player.getRemoteAddress().getAddress().getHostAddress();
-                if (plugin.getConfigManager().isIpBindingEnabled() && account.hasRegisteredIp() && !account.ipMatches(currentIp)) {
-                    plugin.getLogger().warn("[IP-Binding] {} hizo login desde IP distinta. Registrada: {}, Actual: {}",
-                            player.getUsername(), account.getRegisteredIp(), currentIp);
+                if (plugin.getConfigManager().isIpBindingEnabled() && account.hasRegisteredIp() && !account.doesRegisteredIpMatches(currentIp)) {
+                    plugin.getLogger().warn(plugin.getMessageManager().getString("limbo.ip_mismatch_log"));
                 }
 
                 if (BCrypt.checkpw(password, account.getPasswordHash())) {
@@ -64,7 +63,7 @@ public class LoginCommand implements RawCommand {
                     authManager.authenticate(player.getUniqueId());
                     long expires = System.currentTimeMillis() + (plugin.getConfigManager().getSessionDurationHours() * 3600_000L);
                     plugin.getDatabaseManager().updateSession(player.getUsername(), currentIp, expires).exceptionally(err -> {
-                        plugin.getLogger().warn("No se pudo actualizar sesion de {}", player.getUsername(), err);
+                        plugin.getLogger().warn(plugin.getMessageManager().getString("general.error"));
                         return null;
                     });
                     redirectToLobby(player);
@@ -91,7 +90,7 @@ public class LoginCommand implements RawCommand {
         Optional<RegisteredServer> lobby = plugin.getProxy().getServer(targetServer);
         if (lobby.isEmpty()) {
             player.sendMessage(plugin.getMessageManager().getMessage("limbo.error"));
-            plugin.getLogger().error("Servidor lobby '{}' no encontrado.", targetServer);
+            plugin.getLogger().error(plugin.getMessageManager().getString("limbo.lobby_not_configured"));
             return;
         }
 

@@ -5,7 +5,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Gestiona el estado de autenticación de jugadores en memoria dentro del proxy.
+ * Manages the authentication status of in-memory players within the proxy.
  */
 public class VelocityAuthManager {
 

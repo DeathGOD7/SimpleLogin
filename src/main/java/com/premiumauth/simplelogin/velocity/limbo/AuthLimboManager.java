@@ -150,7 +150,7 @@ public class AuthLimboManager {
                         }
 
                         String currentIp = player.getRemoteAddress().getAddress().getHostAddress();
-                        if (plugin.getConfigManager().isIpBindingEnabled() && account.hasRegisteredIp() && !account.ipMatches(currentIp)) {
+                        if (plugin.getConfigManager().isIpBindingEnabled() && account.hasRegisteredIp() && !account.doesRegisteredIpMatches(currentIp)) {
                             plugin.getLogger().warn("[IP-Binding] {} intenta login desde IP distinta. Registrada: {}, Actual: {}",
                                     player.getUsername(), account.getRegisteredIp(), currentIp);
                         }
@@ -267,7 +267,7 @@ public class AuthLimboManager {
                         .orTimeout(5, TimeUnit.SECONDS).join();
                 if (accountOpt.isPresent()) {
                     var account = accountOpt.get();
-                    if (account.hasRegisteredIp() && !account.ipMatches(currentIp)) {
+                    if (account.hasRegisteredIp() && !account.doesRegisteredIpMatches(currentIp)) {
                         plugin.getLogger().warn("[IP-Binding] {} con IP distinta en initial server. IP registrada: {}, Actual: {}",
                                 username, account.getRegisteredIp(), currentIp);
                         player.sendMessage(plugin.getMessageManager().getMessage("limbo.ip_mismatch"));
@@ -351,7 +351,7 @@ public class AuthLimboManager {
                         var account = opt.orElse(null);
                         String currentIp = player.getRemoteAddress().getAddress().getHostAddress();
 
-                        if (plugin.getConfigManager().isIpBindingEnabled() && account != null && account.hasRegisteredIp() && !account.ipMatches(currentIp)) {
+                        if (plugin.getConfigManager().isIpBindingEnabled() && account != null && account.hasRegisteredIp() && !account.doesRegisteredIpMatches(currentIp)) {
                             player.sendMessage(plugin.getMessageManager().getMessage("limbo.ip_mismatch"));
                             plugin.getLogger().warn("[IP-Binding] {} attempted to access lobby from different IP. Registered: {}, Current: {}",
                                     username, account.getRegisteredIp(), currentIp);

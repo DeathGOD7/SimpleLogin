@@ -62,7 +62,7 @@ public class VelocityDatabaseManager {
             config.setConnectionTestQuery("SELECT 1");
             config.setConnectionTimeout(15000);
             config.setConnectionInitSql("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=15000;");
-            plugin.getLogger().info("BD SQLite lista.");
+            plugin.getLogger().info("SQLite database ready.");
         } else if ("mysql".equalsIgnoreCase(dbType) || "mariadb".equalsIgnoreCase(dbType)) {
             String host = configManager.getMysqlHost();
             int port = configManager.getMysqlPort();
@@ -134,16 +134,16 @@ public class VelocityDatabaseManager {
     }
 
     /**
-     * Consulta si un usuario requiere online-mode (ya sea premium verificado
-     * o en proceso de verificacion de handshake).
+     * Checks if a user requires online-mode (either verified premium
+     * or in the process of handshake verification).
      *
-     * @param username nombre del jugador.
-     * @return CompletableFuture con true si debe forzarse online-mode.
+     * @param username player's username.
+     * @return CompletableFuture with true if online-mode should be enforced.
      */
     public CompletableFuture<Boolean> isPremiumEnabled(String username) {
         return supplyAsync(() -> {
             String lowerName = username.toLowerCase();
-            plugin.getLogger().debug("[simplelogin-Velocity] Consultando BD por nombre: {}", lowerName);
+            plugin.getLogger().debug("[simplelogin-Velocity] Querying database by username: {}", lowerName);
             String sql = "SELECT is_premium, is_verification_pending FROM accounts WHERE LOWER(username) = ? LIMIT 1;";
             try (Connection conn = dataSource.getConnection();
                  PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -152,22 +152,22 @@ public class VelocityDatabaseManager {
                     if (rs.next()) {
                         int isPremium = rs.getInt("is_premium");
                         int isVerificationPending = rs.getInt("is_verification_pending");
-                        plugin.getLogger().debug("[simplelogin-Velocity] Cuenta encontrada. is_premium={}, verification_pending={}", isPremium, isVerificationPending);
+                        plugin.getLogger().debug("[simplelogin-Velocity] Account found. is_premium={}, verification_pending={}", isPremium, isVerificationPending);
                         return isPremium == 1 || isVerificationPending == 1;
                     } else {
-                        plugin.getLogger().debug("[simplelogin-Velocity] Cuenta no encontrada.");
+                        plugin.getLogger().debug("[simplelogin-Velocity] Account not found.");
                     }
                     return false;
                 }
             } catch (SQLException e) {
-                plugin.getLogger().error("Error consultando estado premium de: {}", username, e);
+                plugin.getLogger().error("Error querying premium status for: {}", username, e);
                 return false;
             }
         });
     }
 
     /* ================================================================
-       MÉTODOS DE AUTENTICACIÓN PARA LIMBO
+       AUTHENTICATION METHODS FOR LIMBO
        ================================================================ */
 
     public CompletableFuture<Optional<AccountData>> getAccountData(String username) {
@@ -215,7 +215,7 @@ public class VelocityDatabaseManager {
                 stmt.setLong(5, now);
                 stmt.executeUpdate();
             } catch (SQLException e) {
-                plugin.getLogger().error("Error registrando cuenta de: {}", username, e);
+                plugin.getLogger().error("Error registering account for: {}", username, e);
                 throw new RuntimeException(e);
             }
         });
@@ -263,7 +263,7 @@ public class VelocityDatabaseManager {
                 stmt.setString(2, lowerName);
                 stmt.executeUpdate();
             } catch (SQLException e) {
-                plugin.getLogger().error("Error actualizando password de: {}", username, e);
+                plugin.getLogger().error("Error updating password for: {}", username, e);
                 throw new RuntimeException(e);
             }
         });
@@ -280,7 +280,7 @@ public class VelocityDatabaseManager {
                 stmt.setString(3, lowerName);
                 stmt.executeUpdate();
             } catch (SQLException e) {
-                plugin.getLogger().error("Error actualizando estado premium de: {}", username, e);
+                plugin.getLogger().error("Error updating premium status for: {}", username, e);
                 throw new RuntimeException(e);
             }
         });
@@ -313,7 +313,7 @@ public class VelocityDatabaseManager {
                 stmt.setString(1, lowerName);
                 stmt.executeUpdate();
             } catch (SQLException e) {
-                plugin.getLogger().error("Error eliminando cuenta de: {}", username, e);
+                plugin.getLogger().error("Error deleting account for: {}", username, e);
                 throw new RuntimeException(e);
             }
         });
@@ -330,7 +330,7 @@ public class VelocityDatabaseManager {
                 stmt.setString(3, lowerName);
                 stmt.executeUpdate();
             } catch (SQLException e) {
-                plugin.getLogger().error("Error forzando estado premium de: {}", username, e);
+                plugin.getLogger().error("Error forcing premium status for: {}", username, e);
                 throw new RuntimeException(e);
             }
         });
@@ -346,7 +346,7 @@ public class VelocityDatabaseManager {
                 stmt.setString(2, lowerName);
                 stmt.executeUpdate();
             } catch (SQLException e) {
-                plugin.getLogger().error("Error actualizando IP registrada de: {}", username, e);
+                plugin.getLogger().error("Error updating registered IP for: {}", username, e);
                 throw new RuntimeException(e);
             }
         });
@@ -361,7 +361,7 @@ public class VelocityDatabaseManager {
                 stmt.setString(1, lowerName);
                 stmt.executeUpdate();
             } catch (SQLException e) {
-                plugin.getLogger().error("Error reseteando IP registrada de: {}", username, e);
+                plugin.getLogger().error("Error resetting registered IP for: {}", username, e);
                 throw new RuntimeException(e);
             }
         });

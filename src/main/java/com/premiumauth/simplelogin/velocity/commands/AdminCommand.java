@@ -289,7 +289,7 @@ public class AdminCommand implements RawCommand {
                 }
                 var account = opt.get();
                 boolean online = plugin.getProxy().getPlayer(targetName).isPresent();
-                boolean sessionActive = account.hasValidSession(account.getLastIp());
+                boolean sessionActive = account.isSessionActive();
                 source.sendMessage(plugin.getMessageManager().getMessage("admin.status_header", Map.of("player", account.getUsername())));
                 source.sendMessage(plugin.getMessageManager().getMessage("admin.status_registered", Map.of("value", yesNo(account.isRegistered()))));
                 source.sendMessage(plugin.getMessageManager().getMessage("admin.status_type", Map.of("value", account.isPremiumEnabled() ? "PREMIUM" : "CRACKED")));

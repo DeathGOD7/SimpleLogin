@@ -16,22 +16,6 @@ import java.util.UUID;
 
 /**
  * Listener that completes the Premium Verification Handshake.
- * <p>Step 3 of the handshake:</p>
- * <ul>
- *   <li>Velocity already forced online-mode (Step 2) if is_verification_pending=1.</li>
- *   <li>If the player enters with the real premium UUID forwarded by Velocity,
- *       it confirms is_premium=1, premium_enabled=1 and clears pending.</li>
- *   <li>If it enters with offline UUID, the verification fails and pending is cleared.</li>
- * </ul>
- *
- * Listener que completa el Handshake de Verificación Premium.
- * <p>Paso 3 del handshake:</p>
- * <ul>
- *   <li>Velocity ya forzó online-mode (Paso 2) si is_verification_pending=1.</li>
- *   <li>Si el jugador entra con el UUID premium real forwardado por Velocity,
- *       se confirma is_premium=1, premium_enabled=1 y se limpia pending.</li>
- *   <li>Si entra con UUID offline, la prueba falla y se limpia pending.</li>
- * </ul>
  */
 public class PremiumVerificationListener implements Listener {
 

@@ -32,7 +32,7 @@ public class AuthLimboSessionHandler implements LimboSessionHandler {
 
         limboManager.registerLimboPlayer(player.getUniqueId(), limboPlayer);
         authManager.setPending(player.getUniqueId());
-        plugin.getLogger().debug("[Limbo] {} spawneado en limbo nativo.", player.getUsername());
+        plugin.getLogger().debug("[Limbo] {} spawned in native limbo.", player.getUsername());
         scheduleAuthTimeout(player);
 
         plugin.getDatabaseManager().getAccountData(player.getUsername())
@@ -81,7 +81,7 @@ public class AuthLimboSessionHandler implements LimboSessionHandler {
                 authManager.remove(player.getUniqueId());
             }
             plugin.clearPremiumStatus(player.getUsername());
-            plugin.getLogger().debug("[Limbo] {} desconectado del limbo nativo.", player.getUsername());
+            plugin.getLogger().debug("[Limbo] {} disconnected from native limbo.", player.getUsername());
         }
     }
 

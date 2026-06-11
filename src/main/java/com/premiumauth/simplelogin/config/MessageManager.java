@@ -123,6 +123,6 @@ public class MessageManager {
     }
 
     public String getString(String path) {
-        return cache.getOrDefault(path, path);
+        return getMessage(path).toString();
     }
 }

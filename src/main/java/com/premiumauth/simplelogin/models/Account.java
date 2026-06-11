@@ -5,7 +5,7 @@ import com.premiumauth.simplelogin.utils.IpUtil;
 import java.util.UUID;
 
 /**
- * Modelo de datos que representa una cuenta de usuario en la base de datos.
+ * Data model that represents a user account in the database.
  */
 public class Account {
 
@@ -81,27 +81,7 @@ public class Account {
     public long getSessionExpiresAt() { return sessionExpiresAt; }
     public void setSessionExpiresAt(long sessionExpiresAt) { this.sessionExpiresAt = sessionExpiresAt; }
 
-    public boolean hasValidPremiumSession(UUID playerUuid) {
-        return premiumEnabled
-                && premiumUuid != null
-                && premiumUuid.equals(playerUuid)
-                && isSessionActive();
-    }
-
-    public boolean hasValidCrackedSession(UUID playerUuid, String currentIp) {
-        return !premiumEnabled
-                && offlineUuid != null
-                && offlineUuid.equals(playerUuid)
-                && lastIp != null
-                && lastIp.equals(currentIp)
-                && isSessionActive();
-    }
-
-    public boolean hasValidSession(UUID playerUuid, String currentIp) {
-        return hasValidPremiumSession(playerUuid) || hasValidCrackedSession(playerUuid, currentIp);
-    }
-
-    private boolean isSessionActive() {
+    public boolean isSessionActive() {
         return sessionExpiresAt > 0 && System.currentTimeMillis() < sessionExpiresAt;
     }
 
@@ -128,7 +108,4 @@ public class Account {
         return hasValidPremiumSession(playerUuid) || hasValidCrackedSession(playerUuid, currentIp);
     }
 
-    private boolean isSessionActive() {
-        return sessionExpiresAt > 0 && System.currentTimeMillis() < sessionExpiresAt;
-    }
 }

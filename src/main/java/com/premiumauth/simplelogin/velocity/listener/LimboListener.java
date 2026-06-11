@@ -6,7 +6,7 @@ import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 
 /**
- * Limpia el estado de autenticacion cuando un jugador se desconecta del proxy.
+ * Cleans the authentication state when a player disconnects from the proxy.
  */
 public class LimboListener {
 

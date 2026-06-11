@@ -20,8 +20,8 @@ import java.util.function.Supplier;
 import java.util.logging.Level;
 
 /**
- * Servicio encargado de interactuar con las APIs publicas de Mojang/Microsoft.
- * Todas las operaciones son asincronas y respetan un rate-limit conservador.
+ * Service responsible for interacting with the public Mojang/Microsoft APIs.
+ * All operations are asynchronous and respect a conservative rate limit.
  */
 public class MojangApiService {
 
@@ -43,16 +43,16 @@ public class MojangApiService {
                 .connectionPool(new ConnectionPool(5, 60, TimeUnit.SECONDS))
                 .build();
         this.gson = new Gson();
-        // Mojang recomienda no exceder ~600 req/10min. 1 por segundo es conservador y seguro.
+        // Mojang recommends not exceeding ~600 req/10min. 1 per second is conservative and safe.
         this.rateLimiter = new RateLimiter(1.0);
     }
 
     /**
-     * Obtiene el perfil premium de un jugador desde la API de Mojang.
-     * Primero consulta la cache; si no existe, realiza la peticion HTTP.
+     * Fetches a player's premium profile from the Mojang API.
+     * Checks the cache first; if absent, performs the HTTP request.
      *
-     * @param username nombre de usuario a consultar.
-     * @return CompletableFuture con el perfil, vacio si no es premium o la API falla.
+     * @param username username to query.
+     * @return CompletableFuture with the profile, empty if not premium or the API fails.
      */
     public CompletableFuture<Optional<MojangProfile>> fetchPremiumProfile(String username) {
         Optional<MojangProfile> cached = authCache.getProfile(username);
@@ -77,11 +77,11 @@ public class MojangApiService {
 
             try (Response response = httpClient.newCall(request).execute()) {
                 if (response.code() == 204 || response.code() == 404) {
-                    // No existe perfil premium con ese nombre.
+                    // No premium profile exists with that name.
                     return Optional.<MojangProfile>empty();
                 }
                 if (!response.isSuccessful() || response.body() == null) {
-                    plugin.getLogger().warning("Respuesta inesperada de Mojang Profile API: " + response.code());
+                    plugin.getLogger().warning("Unexpected response from Mojang Profile API: " + response.code());
                     return Optional.<MojangProfile>empty();
                 }
 
@@ -93,19 +93,19 @@ public class MojangApiService {
                 }
                 return Optional.<MojangProfile>empty();
             } catch (IOException e) {
-                plugin.getLogger().log(Level.SEVERE, "Error de I/O consultando perfil de Mojang para: " + username, e);
+                plugin.getLogger().log(Level.SEVERE, "I/O error querying Mojang profile for: " + username, e);
                 return Optional.<MojangProfile>empty();
             }
         });
     }
 
     /**
-     * Valida una sesion premium contra el servidor de sesiones de Mojang (hasJoined).
-     * Este endpoint verifica que el cliente haya autenticado realmente con Microsoft/Mojang.
+     * Validates a premium session against Mojang's session server (hasJoined).
+     * This endpoint verifies that the client actually authenticated with Microsoft/Mojang.
      *
-     * @param username   nombre del jugador.
-     * @param serverHash hash generado durante el handshake (serverId).
-     * @return CompletableFuture con el perfil validado, vacio si la sesion no es valida.
+     * @param username   player's username.
+     * @param serverHash hash generated during the handshake (serverId).
+     * @return CompletableFuture with the validated profile, empty if the session is invalid.
      */
     public CompletableFuture<Optional<MojangProfile>> validateSession(String username, String serverHash) {
         Optional<MojangProfile> cached = authCache.getSession(username, serverHash);
@@ -134,11 +134,11 @@ public class MojangApiService {
 
             try (Response response = httpClient.newCall(request).execute()) {
                 if (response.code() == 204 || response.code() == 400 || response.code() == 403) {
-                    // Sesion invalida o no autenticada.
+                    // Session invalid or not authenticated.
                     return Optional.<MojangProfile>empty();
                 }
                 if (!response.isSuccessful() || response.body() == null) {
-                    plugin.getLogger().warning("Respuesta inesperada de Mojang Session API: " + response.code());
+                    plugin.getLogger().warning("Unexpected response from Mojang Session API: " + response.code());
                     return Optional.<MojangProfile>empty();
                 }
 
@@ -150,17 +150,17 @@ public class MojangApiService {
                 }
                 return Optional.<MojangProfile>empty();
             } catch (IOException e) {
-                plugin.getLogger().log(Level.SEVERE, "Error de I/O validando sesion de Mojang para: " + username, e);
+                plugin.getLogger().log(Level.SEVERE, "I/O error validating Mojang session for: " + username, e);
                 return Optional.<MojangProfile>empty();
             }
         });
     }
 
     /**
-     * Invalida las entradas de cache de un usuario especifico.
-     * Util cuando un jugador cambia su estado premium o sale del servidor.
+     * Invalidates cache entries for a specific user.
+     * Useful when a player changes premium status or leaves the server.
      *
-     * @param username nombre de usuario.
+     * @param username username.
      */
     public void invalidateCache(String username) {
         authCache.invalidateProfile(username);

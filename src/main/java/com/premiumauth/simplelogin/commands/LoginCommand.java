@@ -28,12 +28,12 @@ public class LoginCommand implements CommandExecutor, TabCompleter {
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(plugin.getMessageManager().getMessage("errors.only_players"));
+            sender.sendMessage(plugin.getMessageManager().getMessage("command.only_players"));
             return true;
         }
 
         if (!player.hasPermission("simplelogin.login")) {
-            player.sendMessage(plugin.getMessageManager().getMessage("errors.no_permission"));
+            player.sendMessage(plugin.getMessageManager().getMessage("command.no_permission"));
             return true;
         }
 

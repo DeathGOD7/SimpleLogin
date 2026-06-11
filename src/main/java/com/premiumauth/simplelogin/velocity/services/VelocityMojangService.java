@@ -70,25 +70,25 @@ public class VelocityMojangService {
 
             try (Response response = httpClient.newCall(request).execute()) {
                 if (response.code() == 204 || response.code() == 404) {
-                    plugin.getLogger().debug("[Mojang] {} no es premium ({})", username, response.code());
+                    plugin.getLogger().debug("[Mojang] {} is not premium ({})", username, response.code());
                     negativeCache.put(lowerName, false);
                     return Optional.<MojangProfile>empty();
                 }
                 if (!response.isSuccessful() || response.body() == null) {
-                    plugin.getLogger().warn("[Mojang] Respuesta inesperada para {}: {}", username, response.code());
+                    plugin.getLogger().warn("[Mojang] Unexpected Answer for {}: {}", username, response.code());
                     return Optional.<MojangProfile>empty();
                 }
 
                 String body = response.body().string();
                 MojangProfile profile = gson.fromJson(body, MojangProfile.class);
                 if (profile != null && profile.getId() != null) {
-                    plugin.getLogger().debug("[Mojang] {} es premium (UUID: {})", username, profile.getId());
+                    plugin.getLogger().debug("[Mojang] {} is premium (UUID: {})", username, profile.getId());
                     profileCache.put(lowerName, profile);
                     return Optional.of(profile);
                 }
                 return Optional.<MojangProfile>empty();
             } catch (IOException e) {
-                plugin.getLogger().error("[Mojang] Error consultando perfil de: {}", username, e);
+                plugin.getLogger().error("[Mojang] Error querying profile: {}", username, e);
                 return Optional.<MojangProfile>empty();
             }
         });

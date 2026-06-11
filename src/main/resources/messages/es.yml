@@ -1,6 +1,9 @@
 prefix: "<gradient:#00b4d8:#48cae4>SimpleLogin</gradient>"
 
-errors:
+general:
+  error: "<red><bold>✘</bold></red> <gray>Ha ocurrido un error. Contacta a la administraci\u00f3n.</gray>"
+
+command:
   no_permission: "<red><bold>✘</bold></red> <gray>No tienes permiso para ejecutar este comando.</gray>"
   only_players: "<red><bold>✘</bold></red> <gray>Este comando solo puede ser usado por jugadores.</gray>"
 
@@ -81,8 +84,8 @@ limbo:
   lobby_not_configured: "<red><bold>✘</bold></red> <gray>Error: Lobby no configurado.</gray>"
   auto_login: "<green><bold>✔</bold></green> <gray>Has iniciado sesión autom\u00e1ticamente.</gray>"
 
-general:
-  error: "<red><bold>✘</bold></red> <gray>Ha ocurrido un error. Contacta a la administraci\u00f3n.</gray>"
+database:
+  update_error: "<red><bold>✘</bold></red> <gray>Database update failed.</gray>"
 
 admin:
   no_permission: "<red><bold>✘</bold></red> <gray>No tienes permiso para usar este comando.</gray>"

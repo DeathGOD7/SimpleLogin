@@ -21,7 +21,7 @@ public class PremiumCommand implements RawCommand {
     @Override
     public void execute(Invocation invocation) {
         if (!(invocation.source() instanceof Player player)) {
-            invocation.source().sendMessage(Component.text("Solo jugadores pueden usar este comando.", NamedTextColor.RED));
+            invocation.source().sendMessage(Component.text("Only players can use this command.", NamedTextColor.RED));
             return;
         }
 
@@ -35,44 +35,44 @@ public class PremiumCommand implements RawCommand {
         if (args.length == 0) {
             player.sendMessage(Component.text("")
                     .append(Component.text("⚠ ", NamedTextColor.YELLOW))
-                    .append(Component.text("Solo activar si tu cuenta es premium real. ", NamedTextColor.RED))
-                    .append(Component.text("Usa /premium confirm para confirmar.", NamedTextColor.GOLD)));
+                    .append(Component.text("Only enable this if your account is a real premium account. ", NamedTextColor.RED))
+                    .append(Component.text("Use /premium confirm to confirm.", NamedTextColor.GOLD)));
             return;
         }
 
         if (args.length != 1 || !"confirm".equalsIgnoreCase(args[0])) {
-            player.sendMessage(Component.text("Uso: /premium confirm", NamedTextColor.RED));
+            player.sendMessage(Component.text("Usage: /premium confirm", NamedTextColor.RED));
             return;
         }
 
         plugin.getDatabaseManager().getAccountData(player.getUsername()).orTimeout(5, TimeUnit.SECONDS).whenComplete((opt, ex) -> {
             plugin.getProxy().getScheduler().buildTask(plugin, () -> {
                 if (ex != null || opt.isEmpty()) {
-                    player.sendMessage(Component.text("Error al obtener tus datos o cuenta no registrada.", NamedTextColor.RED));
+                    player.sendMessage(Component.text("Error getting your data or account not registered.", NamedTextColor.RED));
                     return;
                 }
 
                 var account = opt.get();
                 if (!account.isRegistered()) {
-                    player.sendMessage(Component.text("Debes estar registrado para activar el modo premium.", NamedTextColor.RED));
+                    player.sendMessage(Component.text("You must be registered to enable premium mode.", NamedTextColor.RED));
                     return;
                 }
 
                 boolean currentStatus = account.isPremiumEnabled();
                 if (currentStatus) {
-                    player.sendMessage(Component.text("El modo premium ya esta activado.", NamedTextColor.YELLOW));
+                    player.sendMessage(Component.text("Premium mode is already enabled.", NamedTextColor.YELLOW));
                     return;
                 }
 
                 plugin.getDatabaseManager().setPremiumEnabled(player.getUsername(), true).whenComplete((v, err) -> {
                     plugin.getProxy().getScheduler().buildTask(plugin, () -> {
                         if (err != null) {
-                            player.sendMessage(Component.text("Ocurrio un error al actualizar tu estado.", NamedTextColor.RED));
+                            player.sendMessage(Component.text("An error occurred while updating your status.", NamedTextColor.RED));
                             return;
                         }
 
                         plugin.setPremiumStatus(player.getUsername(), true);
-                        player.disconnect(Component.text("¡Modo premium activado! Vuelve a entrar para validar tu cuenta.", NamedTextColor.GREEN));
+                        player.disconnect(Component.text("Premium mode activated! Please rejoin to validate your account.", NamedTextColor.GREEN));
                     }).schedule();
                 });
             }).schedule();

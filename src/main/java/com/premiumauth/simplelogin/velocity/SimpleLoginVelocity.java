@@ -50,10 +50,10 @@ import java.util.concurrent.Executors;
 
 @Plugin(
         id = "simplelogin",
-        name = "simplelogin-Velocity",
-        version = "1.2.1",
-        description = "Proxy hibrido para forzar online-mode por jugador premium con limbo auth integrado",
-        authors = {"ripale"},
+        name = "SimpleLogin-Velocity",
+        version = "1.2.2",
+        description = "Hybrid Premium/Cracked authentication system for Velocity with built-in limbo.",
+        authors = {"ripale" , "DeathGOD7"},
         dependencies = {
                 @Dependency(id = "limboapi", optional = true)
         }

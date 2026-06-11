@@ -32,8 +32,8 @@ import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 /**
- * Capa de acceso a datos utilizando HikariCP.
- * Todas las operaciones de I/O son asincronas para no bloquear el Main Thread.
+ * Data access layer using HikariCP.
+ * All I/O operations are asynchronous so as not to block the Main Thread.
  */
 public class DatabaseManager {
 
@@ -143,7 +143,7 @@ public class DatabaseManager {
                     return Optional.empty();
                 }
             } catch (SQLException e) {
-                plugin.getLogger().log(Level.SEVERE, "Error obteniendo cuenta: " + username, e);
+                plugin.getLogger().log(Level.SEVERE, "Error getting account: " + username, e);
                 throw new RuntimeException(e);
             }
         });
@@ -162,7 +162,7 @@ public class DatabaseManager {
                     return 0;
                 }
             } catch (SQLException e) {
-                plugin.getLogger().log(Level.SEVERE, "Error contando cuentas para IP: " + ip, e);
+                plugin.getLogger().log(Level.SEVERE, "Error counting accounts for IP: " + ip, e);
                 throw new RuntimeException(e);
             }
         });
@@ -180,7 +180,7 @@ public class DatabaseManager {
                 stmt.setLong(4, now);
                 stmt.executeUpdate();
             } catch (SQLException e) {
-                plugin.getLogger().log(Level.SEVERE, "Error creando cuenta: " + username, e);
+                plugin.getLogger().log(Level.SEVERE, "Error creating account: " + username, e);
                 throw new RuntimeException(e);
             }
         });
@@ -207,7 +207,7 @@ public class DatabaseManager {
                 stmt.setInt(12, account.getId());
                 stmt.executeUpdate();
             } catch (SQLException e) {
-                plugin.getLogger().log(Level.SEVERE, "Error actualizando cuenta: " + account.getUsername(), e);
+                plugin.getLogger().log(Level.SEVERE, "Error updating account: " + account.getUsername(), e);
                 throw new RuntimeException(e);
             }
         });
@@ -223,7 +223,7 @@ public class DatabaseManager {
                 stmt.setString(2, lowerName);
                 stmt.executeUpdate();
             } catch (SQLException e) {
-                plugin.getLogger().log(Level.SEVERE, "Error actualizando password de: " + username, e);
+                plugin.getLogger().log(Level.SEVERE, "Error updating password for: " + username, e);
                 throw new RuntimeException(e);
             }
         });

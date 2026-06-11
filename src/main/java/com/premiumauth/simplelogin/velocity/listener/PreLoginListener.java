@@ -19,7 +19,7 @@ public class PreLoginListener {
         this.mojangService = mojangService;
     }
 
-    @Subscribe(order = PostOrder.FIRST)
+    @Subscribe(priority = Short.MAX_VALUE)
     public EventTask onPreLogin(PreLoginEvent event) {
         return EventTask.async(() -> {
             String username = event.getUsername();

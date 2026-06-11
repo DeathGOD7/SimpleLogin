@@ -13,16 +13,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-/**
- * Comando /premium con Handshake de Verificacion.
- * <p>Paso 1 del handshake:</p>
- * <ul>
- *   <li>Consulta Mojang para obtener el UUID premium real del nombre.</li>
- *   <li>Guarda el UUID y marca is_verification_pending=1.</li>
- *   <li>NO activa premium todavia; la activacion real ocurre en PlayerJoinEvent
- *       cuando Velocity forwarda el UUID legitimo.</li>
- * </ul>
- */
 public class PremiumCommand implements CommandExecutor {
 
     private final SimpleLoginPlugin plugin;
@@ -81,7 +71,7 @@ public class PremiumCommand implements CommandExecutor {
                                 sync(() -> player.kick(plugin.getMessageManager().getMessage("premium.kick_success")))
                         ).exceptionally(ex -> {
                             sync(() -> player.sendMessage(plugin.getMessageManager().getMessage("general.error")));
-                            plugin.getLogger().severe("Error al iniciar verificacion premium para " + username + ": " + ex.getMessage());
+                            plugin.getLogger().severe(plugin.getMessageManager().getString("database.update_error") + " : " + ex.getMessage());
                             return null;
                         });
                     } else {
@@ -100,13 +90,13 @@ public class PremiumCommand implements CommandExecutor {
                                             sync(() -> player.kick(plugin.getMessageManager().getMessage("premium.kick_success")))
                                     ).exceptionally(ex -> {
                                         sync(() -> player.sendMessage(plugin.getMessageManager().getMessage("general.error")));
-                                        plugin.getLogger().severe("Error al iniciar verificacion premium para " + username + ": " + ex.getMessage());
+                                        plugin.getLogger().severe(plugin.getMessageManager().getString("database.update_error") + " : " + ex.getMessage());
                                         return null;
                                     });
                                 })
                         ).exceptionally(ex -> {
                             sync(() -> player.sendMessage(plugin.getMessageManager().getMessage("general.error")));
-                            plugin.getLogger().severe("Error creando cuenta para verificacion premium de " + username);
+                            plugin.getLogger().severe(plugin.getMessageManager().getString("database.update_error") + " : " + ex.getMessage());
                             return null;
                         });
                     }

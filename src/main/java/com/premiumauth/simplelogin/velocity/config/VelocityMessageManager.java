@@ -149,7 +149,7 @@ public class VelocityMessageManager {
     }
 
     public String getString(String path) {
-        return cache.getOrDefault(path, path);
+        return getMessage(path).toString();
     }
 
     public void reload() {

@@ -3,8 +3,8 @@ package com.premiumauth.simplelogin.models;
 import java.util.UUID;
 
 /**
- * DTO que representa la respuesta de las APIs de Mojang para un perfil de jugador.
- * Compatible con la serializacion de Gson.
+ * DTO representing the response from Mojang APIs for a player profile.
+ * Compatible with Gson serialization.
  */
 public class MojangProfile {
 
@@ -12,23 +12,23 @@ public class MojangProfile {
     private String name;
 
     /**
-     * @return nombre de usuario devuelto por Mojang.
+     * @return username returned by Mojang.
      */
     public String getName() {
         return name;
     }
 
     /**
-     * @return UUID en formato string sin guiones (formato Mojang raw).
+     * @return UUID as a string without dashes (Mojang raw format).
      */
     public String getId() {
         return id;
     }
 
     /**
-     * Convierte el ID crudo de Mojang a un objeto {@link UUID} estandar de Java.
+     * Converts Mojang's raw ID to a standard Java {@link UUID}.
      *
-     * @return UUID del jugador premium.
+     * @return UUID of the premium player, or null if the raw id is invalid.
      */
     public UUID getUniqueId() {
         if (id == null || id.length() != 32) {

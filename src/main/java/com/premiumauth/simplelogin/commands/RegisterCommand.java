@@ -92,7 +92,7 @@ public class RegisterCommand implements CommandExecutor, TabCompleter {
                                     player.sendMessage(plugin.getMessageManager().getMessage("auth.register_success"));
                                 })
                         ).exceptionally(ex -> {
-                            plugin.getLogger().severe("Error guardando registro de " + player.getName());
+                            plugin.getLogger().severe(plugin.getMessageManager().getString("database.update_error") + " : " + ex.getMessage());
                             return null;
                         });
                     } else {
@@ -109,7 +109,7 @@ public class RegisterCommand implements CommandExecutor, TabCompleter {
                                         })
                                 )
                         ).exceptionally(ex -> {
-                            plugin.getLogger().severe("Error creando cuenta para registro de " + player.getName());
+                            plugin.getLogger().severe(plugin.getMessageManager().getString("database.update_error") + " : " + ex.getMessage());
                             return null;
                         });
                     }

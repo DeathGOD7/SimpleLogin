@@ -53,16 +53,23 @@ public class AccountData {
         return passwordHash != null && !passwordHash.isEmpty();
     }
 
-    public boolean hasValidSession(String currentIp) {
-        if (lastIp == null || sessionExpiresAt <= 0) return false;
-        return IpUtil.matches(lastIp, currentIp) && System.currentTimeMillis() < sessionExpiresAt;
+    public boolean hasRegisteredIp() {
+        return registeredIp != null && !registeredIp.isEmpty();
+    }
+
+    public boolean hasValidSession(UUID playerUuid, String currentIp) {
+        return hasValidPremiumSession(playerUuid) || hasValidCrackedSession(playerUuid, currentIp);
+    }
+
+    public boolean isSessionActive() {
+        return sessionExpiresAt > 0 && System.currentTimeMillis() < sessionExpiresAt;
     }
 
     public boolean hasValidPremiumSession(UUID playerUuid) {
         return premiumEnabled
                 && premiumUuid != null
                 && premiumUuid.equals(playerUuid)
-                && System.currentTimeMillis() < sessionExpiresAt;
+                && isSessionActive();
     }
 
     public boolean hasValidCrackedSession(UUID playerUuid, String currentIp) {
@@ -70,14 +77,10 @@ public class AccountData {
                 && offlineUuid != null
                 && offlineUuid.equals(playerUuid)
                 && IpUtil.matches(lastIp, currentIp)
-                && System.currentTimeMillis() < sessionExpiresAt;
+                && isSessionActive();
     }
 
-    public boolean hasRegisteredIp() {
-        return registeredIp != null && !registeredIp.isEmpty();
-    }
-
-    public boolean ipMatches(String currentIp) {
+    public boolean doesRegisteredIpMatches(String currentIp) {
         return IpUtil.matches(registeredIp, currentIp);
     }
 }

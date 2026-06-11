@@ -79,11 +79,11 @@ public class RegisterCommand implements RawCommand {
                             String ip = player.getRemoteAddress().getAddress().getHostAddress();
                             long expires = System.currentTimeMillis() + (plugin.getConfigManager().getSessionDurationHours() * 3600_000L);
                             plugin.getDatabaseManager().updateSession(player.getUsername(), ip, expires).exceptionally(sessionErr -> {
-                                plugin.getLogger().warn("No se pudo actualizar sesion de {}", player.getUsername(), sessionErr);
+                                plugin.getLogger().warn("Could not update session for {}", player.getUsername(), sessionErr);
                                 return null;
                             });
                             plugin.getDatabaseManager().updateRegisteredIp(player.getUsername(), ip).exceptionally(ipErr -> {
-                                plugin.getLogger().warn("No se pudo guardar IP registrada de {}", player.getUsername(), ipErr);
+                                plugin.getLogger().warn("Could not save registered IP for {}", player.getUsername(), ipErr);
                                 return null;
                             });
                             redirectToLobby(player);
@@ -108,7 +108,7 @@ public class RegisterCommand implements RawCommand {
         Optional<RegisteredServer> lobby = plugin.getProxy().getServer(targetServer);
         if (lobby.isEmpty()) {
             player.sendMessage(plugin.getMessageManager().getMessage("limbo.error"));
-            plugin.getLogger().error("Servidor lobby '{}' no encontrado.", targetServer);
+            plugin.getLogger().error("Lobby server '{}' not found.", targetServer);
             return;
         }
 
