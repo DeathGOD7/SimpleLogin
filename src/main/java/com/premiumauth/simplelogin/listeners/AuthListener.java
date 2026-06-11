@@ -27,8 +27,20 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 import java.time.Duration;
 import java.util.Locale;
@@ -36,16 +48,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Listener de autenticacion para Paper.
- *
- * <p>Responsabilidades:</p>
- * <ul>
- *   <li>Crear cuenta en BD si es primera vez.</li>
- *   <li>Auto-login para jugadores premium (Velocity ya valido la sesion).</li>
- *   <li>Congelar a jugadores cracked hasta que usen /login o /register.</li>
- * </ul>
- */
 public class AuthListener implements Listener {
 
     private static final Set<String> ALLOWED_COMMANDS = Set.of(
@@ -63,10 +65,6 @@ public class AuthListener implements Listener {
         this.databaseManager = plugin.getDatabaseManager();
     }
 
-    /* ================================================================
-       PRE-LOGIN: Crear cuenta si no existe
-       ================================================================ */
-
     @EventHandler(priority = EventPriority.HIGH)
     public void onPreLogin(AsyncPlayerPreLoginEvent event) {
         String username = event.getName();
@@ -76,7 +74,7 @@ public class AuthListener implements Listener {
         try {
             optAccount = databaseManager.getAccount(username).join();
         } catch (Exception e) {
-            plugin.getLogger().severe("Error de BD al validar pre-login de " + username);
+            plugin.getLogger().severe("DB error validating pre-login of " + username);
             event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER,
                     plugin.getMessageManager().getMessage("general.error"));
             return;
@@ -85,21 +83,14 @@ public class AuthListener implements Listener {
         if (optAccount.isEmpty()) {
             try {
                 databaseManager.createAccount(username, incomingUuid).join();
-                plugin.getLogger().info("Nueva cuenta creada para: " + username);
+                plugin.getLogger().info("New account created for: " + username);
             } catch (Exception e) {
-                plugin.getLogger().severe("Error creando cuenta para " + username);
+                plugin.getLogger().severe("Error creating account for " + username);
                 event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER,
                         plugin.getMessageManager().getMessage("general.error"));
             }
         }
-
-        // No creamos sesion aqui; lo hacemos en PlayerJoinEvent cuando ya tenemos
-        // la certeza del estado premium desde la BD.
     }
-
-    /* ================================================================
-       JOIN: Auto-login premium o congelar cracked
-       ================================================================ */
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
@@ -129,9 +120,6 @@ public class AuthListener implements Listener {
             return;
         }
 
-        // Session not yet present. This can happen when verification is still
-        // being processed by PremiumVerificationListener, so wait a moment for
-        // the authoritative session to arrive before falling back.
         plugin.getLogger().info("Session not yet present for " + player.getName() + ", deferring join handling.");
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             PlayerSession resolved = sessionManager.getSession(uuid);
@@ -149,7 +137,7 @@ public class AuthListener implements Listener {
                 player.sendMessage(plugin.getMessageManager().getMessage("premium.auto_login"));
                 teleportToSpawn(player, "main");
             } else if (session.isLocallyAuthenticated()) {
-                player.sendMessage(Component.text("Has iniciado sesion automaticamente.").color(NamedTextColor.GREEN));
+                player.sendMessage(plugin.getMessageManager().getMessage("limbo.auto_login"));
                 teleportToSpawn(player, "main");
             }
             return;
@@ -162,7 +150,7 @@ public class AuthListener implements Listener {
 
     private void persistLastJoin(Account account, String username) {
         databaseManager.updateAccount(account).exceptionally(ex -> {
-            plugin.getLogger().warning("No se pudo actualizar last_join de " + username);
+            plugin.getLogger().warning("Could not update last_join for " + username);
             return null;
         });
     }
@@ -178,7 +166,6 @@ public class AuthListener implements Listener {
                 : account.hasValidCrackedSession(player.getUniqueId(), currentIp);
     }
 
-
     private void teleportToSpawn(Player player, String type) {
         Location spawn = plugin.getConfigManager().getSpawn(type);
         if (spawn != null) {
@@ -186,35 +173,31 @@ public class AuthListener implements Listener {
         }
     }
 
-
-
     private void applyAuthEffects(Player player) {
         player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, Integer.MAX_VALUE, 1, false, false, false));
         player.setFreezeTicks(player.getMaxFreezeTicks());
         Title title = Title.title(
-                Component.text("SimpleLogin").color(NamedTextColor.GOLD),
-                Component.text("Usa /login or /register").color(NamedTextColor.YELLOW),
+                plugin.getMessageManager().getMessage("limbo.title_simplelogin"),
+                plugin.getMessageManager().getMessage("limbo.subtitle_prompt"),
                 Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(10), Duration.ofMillis(300))
         );
         player.showTitle(title);
     }
 
-    /* ================================================================
-       QUIT: Limpieza de sesion
-       ================================================================ */
-
     @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
-        Player player = event.getPlayer();
-        sessionManager.removeSession(player.getUniqueId());
+        sessionManager.removeSession(event.getPlayer().getUniqueId());
     }
-
-    /* ================================================================
-       BLOQUEO DE ACCIONES PARA NO-AUTENTICADOS (CRACKED SIN LOGIN)
-       ================================================================ */
 
     private boolean isNotAuthenticated(Player player) {
         return !sessionManager.isAuthenticated(player.getUniqueId());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onMove(PlayerMoveEvent event) {
+        if (isNotAuthenticated(event.getPlayer())) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -222,13 +205,6 @@ public class AuthListener implements Listener {
         if (isNotAuthenticated(event.getPlayer())) {
             event.setCancelled(true);
             event.getPlayer().sendMessage(plugin.getMessageManager().getMessage("auth.must_login"));
-        }
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST)
-    public void onMove(PlayerMoveEvent event) {
-        if (isNotAuthenticated(event.getPlayer())) {
-            event.setCancelled(true);
         }
     }
 
@@ -301,9 +277,6 @@ public class AuthListener implements Listener {
         }
     }
 
-    /**
-     * Prevent ANY damage to unauthenticated players (attacks, projectiles, environment).
-     */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onEntityDamage(EntityDamageEvent event) {
         if (event.getEntity() instanceof Player player && isNotAuthenticated(player)) {
@@ -318,7 +291,6 @@ public class AuthListener implements Listener {
             return;
         }
 
-        // If the damager is a projectile, check its shooter (could be a player)
         if (event.getDamager() instanceof Projectile proj) {
             ProjectileSource shooter = proj.getShooter();
             if (shooter instanceof Player s && isNotAuthenticated(s)) {

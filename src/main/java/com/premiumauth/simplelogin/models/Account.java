@@ -1,5 +1,7 @@
 package com.premiumauth.simplelogin.models;
 
+import com.premiumauth.simplelogin.utils.IpUtil;
+
 import java.util.UUID;
 
 /**
@@ -71,7 +73,7 @@ public class Account {
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
 
     public String getLastIp() { return lastIp; }
-    public void setLastIp(String lastIp) { this.lastIp = lastIp; }
+    public void setLastIp(String lastIp) { this.lastIp = IpUtil.normalize(lastIp); }
 
     public String getSessionToken() { return sessionToken; }
     public void setSessionToken(String sessionToken) { this.sessionToken = sessionToken; }
@@ -105,5 +107,28 @@ public class Account {
 
     public boolean isRegistered() {
         return passwordHash != null && !passwordHash.isEmpty();
+    }
+
+    public boolean hasValidPremiumSession(UUID playerUuid) {
+        return premiumEnabled
+                && premiumUuid != null
+                && premiumUuid.equals(playerUuid)
+                && isSessionActive();
+    }
+
+    public boolean hasValidCrackedSession(UUID playerUuid, String currentIp) {
+        return !premiumEnabled
+                && offlineUuid != null
+                && offlineUuid.equals(playerUuid)
+                && IpUtil.matches(lastIp, currentIp)
+                && isSessionActive();
+    }
+
+    public boolean hasValidSession(UUID playerUuid, String currentIp) {
+        return hasValidPremiumSession(playerUuid) || hasValidCrackedSession(playerUuid, currentIp);
+    }
+
+    private boolean isSessionActive() {
+        return sessionExpiresAt > 0 && System.currentTimeMillis() < sessionExpiresAt;
     }
 }

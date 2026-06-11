@@ -14,6 +14,7 @@ import com.premiumauth.simplelogin.listeners.AdminPluginMessageListener;
 import com.premiumauth.simplelogin.listeners.PremiumVerificationListener;
 import com.premiumauth.simplelogin.services.MojangApiService;
 import com.premiumauth.simplelogin.utils.LoginRateLimiter;
+import com.premiumauth.simplelogin.utils.UpdateChecker;
 import com.google.common.io.ByteArrayDataOutput;
 import com.google.common.io.ByteStreams;
 import org.bukkit.Bukkit;
@@ -71,7 +72,7 @@ public class SimpleLoginPlugin extends JavaPlugin {
             this.loginRateLimiter = new LoginRateLimiter();
 
             this.databaseManager.initializeSchema().thenRun(() -> {
-                getLogger().info("SimpleLogin-Paper DB Initialized");
+                getLogger().info("SimpleLogin-Paper enabled successfully (DB ready).");
                 Bukkit.getPluginManager().registerEvents(new AuthListener(this, sessionManager), this);
                 Bukkit.getPluginManager().registerEvents(new PremiumVerificationListener(this), this);
                 getCommand("premium").setExecutor(new PremiumCommand(this));
@@ -95,15 +96,35 @@ public class SimpleLoginPlugin extends JavaPlugin {
                     }
                 }, 20L, 20L);
 
-                getLogger().info("Listeners and commands registered");
-                getLogger().info("SimpleLogin-Paper plugin enabled");
+                getLogger().info("Listeners and commands registered.");
+
+                UpdateChecker.check().thenAccept(latest -> {
+                    String current = getDescription().getVersion();
+                    String latestVer = UpdateChecker.stripV(latest);
+                    if (latest != null && !current.equals(latestVer)) {
+                        getLogger().warning("==============================================");
+                        getLogger().warning("SimpleLogin " + latestVer + " is available! (you are on " + current + ")");
+                        getLogger().warning("Download: https://github.com/ripale22/SimpleLogin/releases/tag/" + latest);
+                        getLogger().warning("==============================================");
+                        getServer().getPluginManager().registerEvents(new org.bukkit.event.Listener() {
+                            @org.bukkit.event.EventHandler
+                            public void onJoin(org.bukkit.event.player.PlayerJoinEvent e) {
+                                if (e.getPlayer().hasPermission("simplelogin.admin")) {
+                                    e.getPlayer().sendMessage(net.kyori.adventure.text.Component.text(
+                                        "SimpleLogin " + latestVer + " is available! (you are on " + current + ")"
+                                    ).color(net.kyori.adventure.text.format.NamedTextColor.YELLOW));
+                                }
+                            }
+                        }, SimpleLoginPlugin.this);
+                    }
+                });
             }).exceptionally(ex -> {
-                getLogger().log(Level.SEVERE, "Error initializing the database", ex);
+                getLogger().log(Level.SEVERE, "Error initializing database schema.", ex);
                 Bukkit.getScheduler().runTask(this, () -> getServer().getPluginManager().disablePlugin(this));
                 return null;
             });
         } catch (Exception e) {
-            getLogger().log(Level.SEVERE, "Error enabling the plugin", e);
+            getLogger().log(Level.SEVERE, "Critical error enabling simplelogin-Paper", e);
             getServer().getPluginManager().disablePlugin(this);
         }
     }
@@ -116,7 +137,7 @@ public class SimpleLoginPlugin extends JavaPlugin {
         if (this.databaseManager != null) {
             this.databaseManager.shutdown();
         }
-        getLogger().info("SimpleLogin-Paper disabled");
+        getLogger().info("SimpleLogin-Paper disabled.");
     }
 
     public static SimpleLoginPlugin getInstance() {
@@ -149,10 +170,6 @@ public class SimpleLoginPlugin extends JavaPlugin {
 
     public LoginRateLimiter getLoginRateLimiter() {
         return loginRateLimiter;
-    }
-
-    public void startAuthentication(Player  player, Account account) {
-
     }
 
     public void completeAuthentication(Player player, Account acc) {

@@ -14,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import org.mindrot.jbcrypt.BCrypt;
 
 import java.util.List;
+import java.util.Map;
 
 public class LoginCommand implements CommandExecutor, TabCompleter {
 
@@ -27,17 +28,17 @@ public class LoginCommand implements CommandExecutor, TabCompleter {
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command,
                              @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(plugin.getMessageManager().getMessage("command.only_players"));
+            sender.sendMessage(plugin.getMessageManager().getMessage("errors.only_players"));
             return true;
         }
 
         if (!player.hasPermission("simplelogin.login")) {
-            player.sendMessage(plugin.getMessageManager().getMessage("command.no_permission"));
+            player.sendMessage(plugin.getMessageManager().getMessage("errors.no_permission"));
             return true;
         }
 
         if (args.length != 1) {
-            player.sendMessage(Component.text("Uso: /login <contrasena>").color(NamedTextColor.RED));
+            player.sendMessage(plugin.getMessageManager().getMessage("auth.login_usage"));
             return true;
         }
 
@@ -46,7 +47,7 @@ public class LoginCommand implements CommandExecutor, TabCompleter {
 
         if (rateLimiter.isBlocked(ip)) {
             long remaining = rateLimiter.getRemainingCooldown(ip) / 1000;
-            player.sendMessage(Component.text("Demasiados intentos fallidos. Espera " + remaining + " segundos antes de intentar de nuevo.").color(NamedTextColor.RED));
+            player.sendMessage(plugin.getMessageManager().getMessage("auth.too_many_attempts", Map.of("seconds", String.valueOf(remaining))));
             return true;
         }
 
@@ -73,9 +74,9 @@ public class LoginCommand implements CommandExecutor, TabCompleter {
                     rateLimiter.recordFailure(ip);
                     int remaining = 5 - 1;
                     if (remaining > 0) {
-                        player.sendMessage(Component.text("Incorrect password. Remaining attempts: " + remaining).color(NamedTextColor.RED));
+                        player.sendMessage(plugin.getMessageManager().getMessage("auth.wrong_password_remaining", Map.of("remaining", String.valueOf(remaining))));
                     } else {
-                        player.sendMessage(Component.text("Incorrect password. You have been temporarily blocked.").color(NamedTextColor.RED));
+                        player.sendMessage(plugin.getMessageManager().getMessage("auth.wrong_password"));
                     }
                 }
             });

@@ -50,18 +50,18 @@ public class MessageManager {
                     copied = true;
                 }
             } catch (IOException e) {
-                plugin.getLogger().severe("Failed to copy messages/" + language + ".yml: " + e.getMessage());
-            } finally {
-                if (!copied) {
-                    try (InputStream fallback = plugin.getResource("messages/en.yml")) {
-                        if (fallback != null) {
-                            Files.copy(fallback, messagesFile.toPath());
-                        } else {
-                            messagesFile.createNewFile();
-                        }
-                    } catch (IOException e) {
-                        plugin.getLogger().severe("Failed to get message file from plugin: " + e.getMessage());
+                plugin.getLogger().severe("No se pudo copiar messages/" + language + ".yml: " + e.getMessage());
+            }
+
+            if (!copied) {
+                try (InputStream fallback = plugin.getResource("messages/es.yml")) {
+                    if (fallback != null) {
+                        Files.copy(fallback, messagesFile.toPath());
+                    } else {
+                        messagesFile.createNewFile();
                     }
+                } catch (IOException e) {
+                    plugin.getLogger().severe("No se pudo crear el archivo de mensajes: " + e.getMessage());
                 }
             }
         }
@@ -95,7 +95,7 @@ public class MessageManager {
         try {
             messages.save(messagesFile);
         } catch (IOException e) {
-            plugin.getLogger().severe("Failed to save messages file(" + messagesFile + "): " + e.getMessage());
+            plugin.getLogger().severe("Could not save messages.yml: " + e.getMessage());
         }
     }
 
@@ -120,5 +120,9 @@ public class MessageManager {
 
     public Component getMessage(String path) {
         return getMessage(path, null);
+    }
+
+    public String getString(String path) {
+        return cache.getOrDefault(path, path);
     }
 }

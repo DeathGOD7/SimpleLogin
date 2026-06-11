@@ -1,8 +1,6 @@
 package com.premiumauth.simplelogin.listeners;
 
 import com.premiumauth.simplelogin.SimpleLoginPlugin;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.messaging.PluginMessageListener;
 import org.jetbrains.annotations.NotNull;
@@ -13,7 +11,6 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Map;
 
 public class AdminPluginMessageListener implements PluginMessageListener {
@@ -33,7 +30,7 @@ public class AdminPluginMessageListener implements PluginMessageListener {
         if (!"simplelogin:admin".equals(channel)) {
             return;
         }
-            if (!player.hasPermission("simplelogin.admin")) {
+        if (!player.hasPermission("simplelogin.admin")) {
             player.sendMessage(plugin.getMessageManager().getMessage("command.no_permission"));
             return;
         }
@@ -57,7 +54,7 @@ public class AdminPluginMessageListener implements PluginMessageListener {
             plugin.getConfigManager().setSpawn(type, player.getLocation());
             player.sendMessage(plugin.getMessageManager().getMessage("admin.setspawn_success", Map.of("type", type)));
         } catch (IOException e) {
-            plugin.getLogger().warning("Failed to process admin message from Velocity: " + e.getMessage());
+            plugin.getLogger().warning("Could not process admin message from Velocity: " + e.getMessage());
         }
     }
 
